@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="32">
+    <path android:fillColor="#C1272D" android:pathData="M0,0h48v32h-48z" />
+    <!-- Interlaced green five-pointed pentagram -->
+    <path
+        android:pathData="M24,8.6 L28.35,21.98 L16.96,13.71 L31.04,13.71 L19.65,21.98 Z"
+        android:strokeColor="#006233"
+        android:strokeLineJoin="miter"
+        android:strokeWidth="1.5" />
+</vector>

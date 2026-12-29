@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="32">
+    <path android:fillColor="#8A1538" android:pathData="M0,0h48v32h-48z" />
+    <!-- White hoist with 9-point serrated zig-zag -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0 L12.5,0 L17.5,1.78 L12.5,3.56 L17.5,5.33 L12.5,7.11 L17.5,8.89 L12.5,10.67 L17.5,12.44 L12.5,14.22 L17.5,16 L12.5,17.78 L17.5,19.56 L12.5,21.33 L17.5,23.11 L12.5,24.89 L17.5,26.67 L12.5,28.44 L17.5,30.22 L12.5,32 L0,32 Z" />
+</vector>

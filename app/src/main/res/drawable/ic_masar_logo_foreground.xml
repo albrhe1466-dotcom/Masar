@@ -1,0 +1,97 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer concentric warm beige broadcast arcs -->
+    <path
+        android:pathData="M30.5,58 A25,25 0 1,1 78.5,54"
+        android:strokeColor="#C9B58C"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:pathData="M34,57 A21,21 0 1,1 74.5,54"
+        android:strokeColor="#C9B58C"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:pathData="M38,56 A17,17 0 1,1 70.5,54"
+        android:strokeColor="#C9B58C"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:pathData="M42,55 A13,13 0 1,1 66.5,54"
+        android:strokeColor="#C9B58C"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+    <!-- Inner white arch -->
+    <path
+        android:pathData="M41,66 L41,51 A13,13 0 0,1 67,51 L67,62"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.0" />
+    <!-- Inner beige arch curves -->
+    <path
+        android:pathData="M44.5,64 L44.5,51 A9.5,9.5 0 0,1 63.5,51 L63.5,62"
+        android:strokeColor="#C9B58C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.6" />
+    <!-- Central antenna mast & white broadcast dot -->
+    <path
+        android:pathData="M54,53 L54,46"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,41.8 A2.5,2.5 0 1,0 54,46.8 A2.5,2.5 0 1,0 54,41.8 Z" />
+    <!-- Braided lower road / loop in beige & white -->
+    <path
+        android:pathData="M30,72 L42,72 L53,61 L63,72 L73,72 L73,65 C73,60 66,60 64,65 L60,72"
+        android:strokeColor="#C9B58C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:pathData="M30,68 L41,68 L53,56"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.0" />
+    <path
+        android:pathData="M61.5,72 L67,72 L67,64"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
+    <!-- Diagonal white highway arrow pointing up-right -->
+    <path
+        android:pathData="M30,66 L41,66 L70,37"
+        android:strokeColor="#0D563B"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7.5" />
+    <path
+        android:pathData="M30,66 L41,66 L69,38"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.1" />
+    <path
+        android:pathData="M30,69.2 L42.5,69.2 L71,40.7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.0" />
+    <!-- Arrowhead -->
+    <path
+        android:fillColor="#0D563B"
+        android:pathData="M64,34 L77,32 L74,45 Z" />
+    <path
+        android:pathData="M64,34 L77,32 L74,45 L70,39.5 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.1" />
+</vector>

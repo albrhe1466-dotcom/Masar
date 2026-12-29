@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مسار</string>
+    <string name="playback_channel_name">تشغيل مسار الصوتي</string>
+    <string name="playback_channel_desc">يتيح تشغيل البث المباشر للراديو والبودكاست في الخلفية</string>
+</resources>

@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="32">
+    <path android:fillColor="#FFFFFF" android:pathData="M14,0h34v10.67h-34z" />
+    <path android:fillColor="#DB161B" android:pathData="M14,10.67h34v10.66h-34z" />
+    <path android:fillColor="#008000" android:pathData="M14,21.33h34v10.67h-34z" />
+    <path android:fillColor="#DB161B" android:pathData="M0,0h14v32h-14z" />
+    <!-- Stylized white Khanjar emblem -->
+    <path android:pathData="M4.2,4.5 L9.8,9.8 M9.8,4.5 L4.2,9.8"
+        android:strokeColor="#FFFFFF" android:strokeLineCap="round" android:strokeWidth="1.2" />
+    <path android:pathData="M7,3.8 L7,9.5 C7,10.8 5.2,10.8 5.2,9.5"
+        android:strokeColor="#FFFFFF" android:strokeLineCap="round" android:strokeWidth="1.2" />
+</vector>

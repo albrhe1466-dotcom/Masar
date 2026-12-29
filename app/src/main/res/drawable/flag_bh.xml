@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="32">
+    <path android:fillColor="#CE1126" android:pathData="M0,0h48v32h-48z" />
+    <!-- White hoist with 5-point serrated zig-zag -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0 L12,0 L19.2,3.2 L12,6.4 L19.2,9.6 L12,12.8 L19.2,16 L12,19.2 L19.2,22.4 L12,25.6 L19.2,28.8 L12,32 L0,32 Z" />
+</vector>

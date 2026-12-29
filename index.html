@@ -1,0 +1,4137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مسار — بث مباشر، راديو وبودكاست عربي للجوال وشاشات السيارة</title>
+  <meta name="description" content="تطبيق أندرويد مفتوح المصدر وخفيف للبث التلفزيوني المباشر والراديو والبودكاست العربي، يعمل على الهواتف وشاشات السيارات 11 و12 بوصة من أندرويد 7.0 إلى أندرويد 17." />
+  <meta name="theme-color" content="#0D563B" />
+  <meta property="og:title" content="مسار — الإصدار 1.0.1" />
+  <meta property="og:description" content="تطبيق أندرويد مستقل بصيغة APK للبث المباشر والراديو والبودكاست العربي على الجوال وشاشات السيارة بدون إعلانات." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://albrhe1466-dotcom.github.io/Masar/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230D563B'/%3E%3Cpath d='M30.5 58A25 25 0 1 1 78.5 54' fill='none' stroke='%23C9B58C' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 56A17 17 0 1 1 70.5 54' fill='none' stroke='%23C9B58C' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='44.3' r='4.2' fill='%23FFFFFF'/%3E%3Cpath d='M30 67.5L41.5 67.5L70 39' fill='none' stroke='%23FFFFFF' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M64 34L77 32L74 45' fill='none' stroke='%23FFFFFF' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b0a;
+      --bg-elevated: #0f1412;
+      --surface: #141a17;
+      --surface-2: #1a211e;
+      --surface-3: #222b27;
+      --line: #28322e;
+      --line-soft: rgba(201, 181, 140, 0.16);
+      --text: #f3f5f3;
+      --text-muted: #a6b1ab;
+      --text-dim: #79867f;
+      --emerald-deep: #0d563b;
+      --emerald: #17845b;
+      --emerald-bright: #22a572;
+      --emerald-wash: rgba(23, 132, 91, 0.14);
+      --beige: #c9b58c;
+      --beige-light: #e4d7bc;
+      --beige-wash: rgba(201, 181, 140, 0.12);
+      --live-red: #e53935;
+      --live-red-soft: rgba(229, 57, 53, 0.16);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.34);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --header-h: 72px;
+      --max-w: 1220px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f0e8;
+      --bg-elevated: #ebe6da;
+      --surface: #ffffff;
+      --surface-2: #f7f4ec;
+      --surface-3: #ece6d9;
+      --line: #d6cebc;
+      --line-soft: rgba(13, 86, 59, 0.16);
+      --text: #151b18;
+      --text-muted: #4b5751;
+      --text-dim: #6f7c75;
+      --emerald-wash: rgba(13, 86, 59, 0.09);
+      --beige-wash: rgba(143, 126, 92, 0.13);
+      --shadow-lg: 0 20px 50px rgba(24, 32, 28, 0.12);
+      --shadow-md: 0 10px 24px rgba(24, 32, 28, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 20px);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(900px 420px at 88% -8%, rgba(13, 86, 59, 0.2), transparent 62%),
+        radial-gradient(700px 380px at 8% 12%, rgba(201, 181, 140, 0.08), transparent 60%);
+    }
+
+    html[data-theme="light"] body::before {
+      background:
+        radial-gradient(820px 380px at 85% -8%, rgba(13, 86, 59, 0.1), transparent 62%),
+        radial-gradient(640px 320px at 10% 10%, rgba(201, 181, 140, 0.22), transparent 60%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    img, svg {
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -80px;
+      right: 16px;
+      z-index: 200;
+      background: var(--emerald-deep);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: top 0.2s ease;
+    }
+
+    .skip-link:focus {
+      top: 14px;
+    }
+
+    /* ---------------- Header ---------------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: var(--header-h);
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 11, 10, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    html[data-theme="light"] .site-header {
+      background: rgba(243, 240, 232, 0.88);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(13, 86, 59, 0.45);
+    }
+
+    .brand-ver {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--beige);
+      background: var(--beige-wash);
+      border: 1px solid var(--line-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-inline-start: 2px;
+      direction: ltr;
+    }
+
+    html[data-theme="light"] .brand-ver {
+      color: var(--emerald-deep);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: 10px;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, transform 0.18s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--beige);
+      background: var(--surface-2);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.16s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(23, 132, 91, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-bright);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--line);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--beige);
+      background: var(--surface-3);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 15px;
+      font-size: 0.87rem;
+      border-radius: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-elevated);
+      padding: 12px 22px 18px;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer a {
+      display: block;
+      padding: 11px 12px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mobile-drawer a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* ---------------- Shared Section Styling ---------------- */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 76px 0;
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 34px;
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--beige);
+      margin-bottom: 10px;
+    }
+
+    html[data-theme="light"] .section-kicker {
+      color: var(--emerald-deep);
+    }
+
+    .section-kicker::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      line-height: 1.75;
+    }
+
+    /* ---------------- Hero ---------------- */
+    .hero {
+      padding: 58px 0 64px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-note-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 .accent {
+      color: var(--beige-light);
+    }
+
+    html[data-theme="light"] .hero h1 .accent {
+      color: var(--emerald-deep);
+    }
+
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 640px;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    .hero-fact {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hero-fact svg {
+      color: var(--beige);
+      flex-shrink: 0;
+    }
+
+    html[data-theme="light"] .hero-fact svg {
+      color: var(--emerald-deep);
+    }
+
+    /* Hero Release Card */
+    .release-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .release-card::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--emerald), var(--beige), var(--emerald-deep));
+    }
+
+    .release-card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .release-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 10px 26px rgba(13, 86, 59, 0.38);
+    }
+
+    .release-card-top h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .release-card-top p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .release-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .meta-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .meta-value {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .meta-value.ltr {
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .release-status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      min-height: 22px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      flex-shrink: 0;
+    }
+
+    .release-card .btn-primary {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .release-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .release-links a {
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .release-links a:hover {
+      color: var(--beige-light);
+      border-color: var(--beige);
+    }
+
+    html[data-theme="light"] .release-links a:hover {
+      color: var(--emerald-deep);
+      border-color: var(--emerald-deep);
+    }
+
+    .release-disclaimer {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      background: var(--emerald-wash);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* ---------------- Interactive Preview Section ---------------- */
+    .preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .segmented button.active {
+      background: var(--emerald-deep);
+      color: #fff;
+    }
+
+    .live-fetch-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Device Frames */
+    .device-stage {
+      display: flex;
+      justify-content: center;
+    }
+
+    .device-shell {
+      width: 100%;
+      transition: max-width 0.35s var(--ease-out);
+      background: #0d100f;
+      border-radius: 26px;
+      border: 2px solid #2b322f;
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 14px;
+      position: relative;
+    }
+
+    .device-shell.mode-car {
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px 14px;
+      border-radius: 24px;
+    }
+
+    .device-shell.mode-phone {
+      max-width: 410px;
+      display: block;
+      padding: 12px;
+      border-radius: 36px;
+      border-width: 4px;
+    }
+
+    .car-side-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #070908;
+      border-radius: 14px;
+      padding: 12px 4px;
+      border: 1px solid #1f2522;
+      color: #8f9b95;
+      font-size: 0.72rem;
+    }
+
+    .device-shell.mode-phone .car-side-rail {
+      display: none;
+    }
+
+    .rail-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #a8b4ae;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .rail-btn:hover {
+      background: #171d1a;
+      color: #fff;
+    }
+
+    .rail-clock {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #c9b58c;
+      direction: ltr;
+    }
+
+    /* Inside Masar Miniature App */
+    .masar-app {
+      --app-bg: #080a09;
+      --app-surface: #111413;
+      --app-card: #181c1a;
+      --app-card-2: #202623;
+      --app-line: #2a312e;
+      --app-text: #f5f7f5;
+      --app-muted: #aeb8b3;
+      --app-scale: 1;
+      background: var(--app-bg);
+      color: var(--app-text);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #222926;
+      display: flex;
+      flex-direction: column;
+      min-height: 545px;
+      position: relative;
+      font-size: calc(15px * var(--app-scale));
+    }
+
+    .device-shell.mode-phone .masar-app {
+      border-radius: 26px;
+      min-height: 615px;
+    }
+
+    .masar-app.app-light {
+      --app-bg: #f4f2ed;
+      --app-surface: #ffffff;
+      --app-card: #ffffff;
+      --app-card-2: #ece8df;
+      --app-line: #d9d3c5;
+      --app-text: #121715;
+      --app-muted: #535e59;
+    }
+
+    .app-topbar {
+      background: linear-gradient(90deg, #0d563b, #0a3f2b, #0d563b);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #fff;
+    }
+
+    .app-topbar-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 1.05em;
+    }
+
+    .app-topbar-meta {
+      font-size: 0.8em;
+      color: #e4d7bc;
+      font-weight: 600;
+    }
+
+    .app-country-strip {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--app-bg);
+      border-bottom: 1px solid var(--app-line);
+    }
+
+    .app-country-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .country-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--app-line);
+      background: var(--app-card);
+      color: var(--app-muted);
+      font-size: 0.8em;
+      font-weight: 700;
+      transition: transform 0.18s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .country-pill:active {
+      transform: scale(0.93);
+    }
+
+    .country-pill.active {
+      background: linear-gradient(90deg, #0d563b, #17845b);
+      border-color: #c9b58c;
+      color: #fff;
+      transform: scale(1.03);
+    }
+
+    .flag-svg {
+      width: 24px;
+      height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .flag-svg-lg {
+      width: 34px;
+      height: 22px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .app-body {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      max-height: 410px;
+    }
+
+    .device-shell.mode-phone .app-body {
+      max-height: 465px;
+    }
+
+    .app-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .app-body::-webkit-scrollbar-thumb {
+      background: var(--app-line);
+      border-radius: 6px;
+    }
+
+    .app-view {
+      display: none;
+      animation: viewFade 0.22s var(--ease-out);
+    }
+
+    .app-view.active {
+      display: block;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Live Badge */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #d32f2f;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.72em;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e53935;
+      animation: livePulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(0.88); opacity: 1; }
+      50% { transform: scale(1.32); opacity: 0.45; }
+    }
+
+    /* TV View */
+    .tv-hero-card {
+      background: linear-gradient(120deg, #1f2422, #112a20 55%, #0e1412);
+      border: 1px solid rgba(201, 181, 140, 0.32);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), border-color 0.2s ease;
+    }
+
+    .tv-hero-card:hover {
+      border-color: #c9b58c;
+    }
+
+    .tv-hero-card:active {
+      transform: scale(0.985);
+    }
+
+    .ch-monogram {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05em;
+      color: #e4d7bc;
+      background: #113a2a;
+      border: 1px solid rgba(201, 181, 140, 0.25);
+      flex-shrink: 0;
+    }
+
+    .tv-hero-card .ch-monogram {
+      width: 68px;
+      height: 68px;
+      font-size: 1.2em;
+    }
+
+    .ch-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ch-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ch-cat {
+      font-size: 0.72em;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(13, 86, 59, 0.8);
+      color: #e4d7bc;
+    }
+
+    .ch-name {
+      font-weight: 800;
+      font-size: 1.06em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ch-hint {
+      font-size: 0.78em;
+      color: #c9b58c;
+      margin: 2px 0 0;
+    }
+
+    .play-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #17845b;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .device-shell.mode-phone .tv-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tv-card {
+      background: var(--app-card);
+      border: 1px solid var(--app-line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-out), border-color 0.2s ease;
+    }
+
+    .tv-card:hover {
+      border-color: #c9b58c;
+    }
+
+    .tv-card:active {
+      transform: scale(0.975);
+    }
+
+    .tv-card .ch-monogram {
+      width: 48px;
+      height: 48px;
+      font-size: 0.92em;
+      border-radius: 12px;
+    }
+
+    .tv-card .play-circle {
+      width: 34px;
+      height: 34px;
+      background: #0d563b;
+    }
+
+    .tv-cat-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 12px;
+    }
+
+    .tv-cat-chip {
+      border: 1px solid var(--app-line);
+      background: var(--app-card);
+      color: var(--app-muted);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.76em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tv-cat-chip.active {
+      background: #c9b58c;
+      color: #19150d;
+      border-color: #c9b58c;
+    }
+
+    /* Fullscreen TV Player Overlay inside Preview */
+    .tv-player-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: radial-gradient(circle at 50% 42%, #132c22 0%, #060807 68%);
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    .tv-player-overlay.open {
+      display: flex;
+      animation: viewFade 0.22s var(--ease-out);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .player-top-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-center {
+      text-align: center;
+      padding: 12px;
+    }
+
+    .player-signal-rings {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #0d563b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-weight: 800;
+      font-size: 1.2em;
+      color: #e4d7bc;
+    }
+
+    .player-signal-rings::before,
+    .player-signal-rings::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px solid rgba(201, 181, 140, 0.35);
+      animation: ringExpand 2.2s ease-out infinite;
+    }
+
+    .player-signal-rings::after {
+      animation-delay: 1.1s;
+    }
+
+    @keyframes ringExpand {
+      0% { transform: scale(0.86); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    .player-bottom {
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.86));
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .player-scrub-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78em;
+      margin-bottom: 10px;
+    }
+
+    .player-scrub-row input[type="range"] {
+      flex: 1;
+      accent-color: #c9b58c;
+    }
+
+    .player-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-drawer {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(18, 22, 20, 0.96);
+      border: 1px solid rgba(201, 181, 140, 0.25);
+      display: none;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .player-drawer.open {
+      display: flex;
+    }
+
+    .drawer-ch-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1a211e;
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.78em;
+      font-weight: 700;
+    }
+
+    .drawer-ch-btn.active {
+      background: #0d563b;
+      border-color: #c9b58c;
+    }
+
+    /* Radio & FM View */
+    .radio-subtabs {
+      display: inline-flex;
+      background: var(--app-card);
+      border: 1px solid var(--app-line);
+      border-radius: 999px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .radio-subtabs button {
+      border: none;
+      background: transparent;
+      color: var(--app-muted);
+      font-size: 0.78em;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .radio-subtabs button.active {
+      background: #c9b58c;
+      color: #19150d;
+    }
+
+    .radio-hero {
+      background: linear-gradient(135deg, #0d563b, #0f1814);
+      border: 1px solid rgba(201, 181, 140, 0.4);
+      border-radius: 18px;
+      padding: 14px;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .wave-canvas {
+      width: 118px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .fm-box {
+      background: linear-gradient(180deg, #0e291e, #0a0e0c);
+      border: 1px solid rgba(201, 181, 140, 0.4);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .fm-freq-readout {
+      font-size: clamp(2.1rem, 4vw, 2.9rem);
+      font-weight: 800;
+      line-height: 1.1;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .fm-slider {
+      width: 100%;
+      margin: 12px 0;
+      accent-color: #c9b58c;
+    }
+
+    .fm-preset-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .device-shell.mode-phone .fm-preset-list {
+      grid-template-columns: 1fr;
+    }
+
+    .fm-preset-item {
+      border: 1px solid var(--app-line);
+      background: var(--app-card);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84em;
+      font-weight: 700;
+    }
+
+    .fm-preset-item.active {
+      border-color: #c9b58c;
+      background: #113a2a;
+      color: #fff;
+    }
+
+    .fm-mhz-tag {
+      background: #0d563b;
+      color: #e4d7bc;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.82em;
+      direction: ltr;
+    }
+
+    /* Podcast View */
+    .pod-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .device-shell.mode-phone .pod-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pod-card {
+      background: var(--app-card);
+      border: 1px solid var(--app-line);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.14s var(--ease-out), border-color 0.2s ease;
+    }
+
+    .pod-card:hover {
+      border-color: #c9b58c;
+    }
+
+    .pod-cover {
+      height: 76px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1em;
+      color: #fff;
+      background: linear-gradient(135deg, #0d563b, #1d2b25);
+      border: 1px solid rgba(201, 181, 140, 0.24);
+    }
+
+    .pod-title {
+      font-size: 0.86em;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .pod-author {
+      font-size: 0.72em;
+      color: var(--app-muted);
+      margin: 0;
+    }
+
+    .ep-item {
+      background: var(--app-card);
+      border: 1px solid var(--app-line);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .ep-dl-btn {
+      border: 1px solid var(--app-line);
+      background: var(--app-card-2);
+      color: var(--app-text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.74em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ep-dl-btn.saved {
+      background: #0d563b;
+      border-color: #c9b58c;
+      color: #e4d7bc;
+    }
+
+    /* Settings Preview */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .device-shell.mode-phone .settings-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .set-card {
+      background: var(--app-card);
+      border: 1px solid var(--app-line);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .set-title {
+      font-size: 0.85em;
+      font-weight: 800;
+      margin: 0 0 2px;
+    }
+
+    .set-desc {
+      font-size: 0.72em;
+      color: var(--app-muted);
+      margin: 0 0 9px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .set-chip {
+      flex: 1;
+      min-width: 68px;
+      border: 1px solid var(--app-line);
+      background: var(--app-bg);
+      color: var(--app-muted);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.74em;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .set-chip.active {
+      background: #17845b;
+      border-color: #c9b58c;
+      color: #fff;
+    }
+
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      border: none;
+      background: #3a4440;
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      transition: background-color 0.2s ease;
+    }
+
+    .toggle-switch.on {
+      background: #17845b;
+      justify-content: flex-end;
+    }
+
+    .toggle-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* Mini Audio Player Bar */
+    .app-mini-player {
+      margin: 0 12px 8px;
+      background: #0d563b;
+      border: 1px solid rgba(201, 181, 140, 0.36);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      font-size: 0.8em;
+    }
+
+    .app-mini-player.show {
+      display: flex;
+    }
+
+    /* App Bottom Nav (RTL: الرئيسية -> بودكاست -> راديو -> الإعدادات) */
+    .app-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--app-surface);
+      border-top: 1px solid var(--app-line);
+      padding: 6px 8px 8px;
+      gap: 4px;
+    }
+
+    .app-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--app-muted);
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76em;
+      font-weight: 700;
+      transition: transform 0.14s var(--ease-out), color 0.18s ease;
+    }
+
+    .app-tab-btn .tab-pill {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, transform 0.2s var(--ease-out);
+    }
+
+    .app-tab-btn.active {
+      color: var(--beige-light);
+    }
+
+    .masar-app.app-light .app-tab-btn.active {
+      color: #0d563b;
+    }
+
+    .app-tab-btn.active .tab-pill {
+      background: #0d563b;
+      color: #e4d7bc;
+      transform: scale(1.06);
+    }
+
+    /* ---------------- Problem / Engineering Grid ---------------- */
+    .alt-band {
+      background: var(--bg-elevated);
+      border-block: 1px solid var(--line);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-num {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--beige);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    html[data-theme="light"] .note-num {
+      color: var(--emerald-deep);
+    }
+
+    .note-card h3 {
+      margin: 0;
+      font-size: 1.16rem;
+      font-weight: 800;
+    }
+
+    .note-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    .note-tech {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.84rem;
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    html[data-theme="light"] .note-tech {
+      color: var(--emerald-deep);
+    }
+
+    /* ---------------- Countries Section ---------------- */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .search-input {
+      min-width: 240px;
+      max-width: 340px;
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .search-input:focus {
+      outline: 2px solid rgba(201, 181, 140, 0.45);
+      border-color: var(--beige);
+    }
+
+    .countries-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .country-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease, transform 0.2s var(--ease-out);
+    }
+
+    .country-card:hover {
+      border-color: var(--beige);
+      transform: translateY(-2px);
+    }
+
+    .country-card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .country-card-head h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .country-card-head span {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .country-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .country-tag {
+      font-size: 0.77rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .country-fm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.76rem;
+      color: var(--beige);
+    }
+
+    html[data-theme="light"] .country-fm-row {
+      color: var(--emerald-deep);
+    }
+
+    /* ---------------- Install Wizard ---------------- */
+    .wizard-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .wizard-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wizard-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 7px;
+    }
+
+    .wizard-group .segmented {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .wizard-group .segmented button {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .steps-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--emerald-deep);
+      color: var(--beige-light);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .step-item h4 {
+      margin: 0 0 3px;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .step-item p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .headunit-note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--beige-wash);
+      border: 1px solid var(--line-soft);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .headunit-note strong {
+      color: var(--text);
+    }
+
+    /* ---------------- Tech Specs & Permissions ---------------- */
+    .specs-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .panel h3 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .spec-table tr {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .spec-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      text-align: right;
+      padding: 10px 4px;
+      vertical-align: top;
+    }
+
+    .spec-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 44%;
+    }
+
+    .spec-table td {
+      font-weight: 700;
+    }
+
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      padding: 2px 6px;
+      border-radius: 6px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .code-block {
+      margin-top: 16px;
+      background: #0b0e0d;
+      color: #e2e8e4;
+      border: 1px solid #26302c;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .code-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #131816;
+      border-bottom: 1px solid #26302c;
+      font-size: 0.8rem;
+      color: #c9b58c;
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* ---------------- FAQ ---------------- */
+    .faq-list {
+      display: grid;
+      gap: 10px;
+      max-width: 860px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: right;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .faq-q svg {
+      flex-shrink: 0;
+      color: var(--beige);
+      transition: transform 0.22s ease;
+    }
+
+    .faq-item.open .faq-q svg {
+      transform: rotate(180deg);
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 20px 18px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.78;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    /* ---------------- Footer ---------------- */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 46px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.89rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.48s var(--ease-out), transform 0.48s var(--ease-out);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0d563b;
+      color: #fff;
+      border: 1px solid rgba(201, 181, 140, 0.5);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 160;
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------------- Responsive ---------------- */
+    @media (max-width: 1020px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .countries-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .wizard-controls {
+        grid-template-columns: 1fr;
+      }
+      .specs-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .header-actions .btn-primary {
+        display: none;
+      }
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+      .device-shell.mode-car {
+        grid-template-columns: 1fr;
+      }
+      .car-side-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 580px) {
+      section {
+        padding: 54px 0;
+      }
+      .countries-grid {
+        grid-template-columns: 1fr;
+      }
+      .tv-grid,
+      .settings-grid,
+      .fm-preset-list {
+        grid-template-columns: 1fr;
+      }
+      .pod-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .live-dot, .player-signal-rings::before, .player-signal-rings::after { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="مسار — الصفحة الرئيسية">
+        <svg class="brand-mark" viewBox="0 0 108 108" aria-hidden="true">
+          <rect width="108" height="108" rx="24" fill="#0D563B" />
+          <path d="M30.5 58A25 25 0 1 1 78.5 54" fill="none" stroke="#C9B58C" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M34 57A21 21 0 1 1 74.5 54" fill="none" stroke="#C9B58C" stroke-width="2.1" stroke-linecap="round" />
+          <path d="M38 56A17 17 0 1 1 70.5 54" fill="none" stroke="#C9B58C" stroke-width="2.1" stroke-linecap="round" />
+          <path d="M42 55A13 13 0 1 1 66.5 54" fill="none" stroke="#C9B58C" stroke-width="2" stroke-linecap="round" />
+          <path d="M54 53L54 46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+          <circle cx="54" cy="44.3" r="2.7" fill="#FFFFFF" />
+          <path d="M30 72L42 72L53 61L63 72L73 72L73 65C73 60 66 60 64 65L60 72" fill="none" stroke="#C9B58C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M30 66L41 66L70 37" fill="none" stroke="#0D563B" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M30 66L41 66L69 38" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M30 69.2L42.5 69.2L71 40.7" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M64 34L77 32L74 45L70 39.5Z" fill="#0D563B" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+        </svg>
+        <span>مسار</span>
+        <span class="brand-ver" id="headerVer">v1.0.1</span>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#preview">جرّب الواجهة</a>
+        <a href="#why">ليش مسار</a>
+        <a href="#countries">الدول والتغطية</a>
+        <a href="#install">طريقة التثبيت</a>
+        <a href="#specs">التفاصيل التقنية</a>
+        <a href="#faq">الأسئلة</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="تبديل المظهر الليلي والنهاري" title="تبديل المظهر">
+          <svg id="themeIconSun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a class="btn btn-primary btn-sm" id="headerDownloadBtn" href="https://github.com/albrhe1466-dotcom/Masar/releases/latest">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          </svg>
+          تنزيل APK
+        </a>
+
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#preview">جرّب الواجهة</a>
+    <a href="#why">ليش مسار</a>
+    <a href="#countries">الدول والتغطية</a>
+    <a href="#install">طريقة التثبيت</a>
+    <a href="#specs">التفاصيل التقنية</a>
+    <a href="#faq">الأسئلة الشائعة</a>
+    <a href="https://github.com/albrhe1466-dotcom/Masar/releases/latest" style="color:var(--beige-light);font-weight:800;">تنزيل الإصدار 1.0.1</a>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-note">
+            <span class="hero-note-dot"></span>
+            <span>تطبيق أندرويد مستقل بصيغة APK — مفتوح المصدر وبدون إعلانات</span>
+          </div>
+          <h1>
+            قنواتك، راديو الطريق، وبودكاستك العربي
+            <span class="accent">في مكان واحد واضح وسريع</span>
+          </h1>
+          <p class="hero-lead">
+            <strong>مسار</strong> مبني للاستخدام اليومي الحقيقي على الجوال وعلى شاشات السيارات الأندرويد (11 و12 بوصة).
+            لا يطلب حسابات، لا يملي الشاشة بإعلانات، ويفتح مباشرة بواجهة عربية كاملة من اليمين إلى اليسار وأزرار كبيرة سهلة اللمس.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/albrhe1466-dotcom/Masar/releases/latest">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+              </svg>
+              <span>تحميل مسار v1.0.1 (APK)</span>
+            </a>
+            <a class="btn btn-secondary" href="#preview">جرّب الواجهة التفاعلية</a>
+            <a class="btn btn-secondary" href="https://github.com/albrhe1466-dotcom/Masar" target="_blank" rel="noopener">الكود على GitHub</a>
+          </div>
+
+          <div class="hero-facts">
+            <span class="hero-fact">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              يعمل من أندرويد 7.0 إلى أندرويد 17
+            </span>
+            <span class="hero-fact">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              يدعم 11 دولة خليجية ومغاربية ومصر واليمن
+            </span>
+            <span class="hero-fact">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              تشغيل راديو وبودكاست بالخلفية مع الخرائط
+            </span>
+          </div>
+        </div>
+
+        <!-- Live Release Card -->
+        <aside class="release-card" aria-label="بيانات الإصدار الحالي">
+          <div class="release-card-top">
+            <svg class="release-logo" viewBox="0 0 108 108" aria-hidden="true">
+              <rect width="108" height="108" rx="24" fill="#0D563B" />
+              <path d="M30.5 58A25 25 0 1 1 78.5 54" fill="none" stroke="#C9B58C" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M38 56A17 17 0 1 1 70.5 54" fill="none" stroke="#C9B58C" stroke-width="2.1" stroke-linecap="round" />
+              <path d="M42 55A13 13 0 1 1 66.5 54" fill="none" stroke="#C9B58C" stroke-width="2" stroke-linecap="round" />
+              <path d="M54 53L54 46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              <circle cx="54" cy="44.3" r="2.7" fill="#FFFFFF" />
+              <path d="M30 66L41 66L69 38" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M64 34L77 32L74 45L70 39.5Z" fill="#0D563B" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <h2>الإصدار الحالي من مسار</h2>
+              <p>ملف APK واحد يشتغل على الجوال وشاشة السيارة</p>
+            </div>
+          </div>
+
+          <div class="release-meta">
+            <div class="meta-cell">
+              <span class="meta-label">رقم الإصدار</span>
+              <span class="meta-value ltr" id="relVersion">v1.0.1</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">حجم الملف</span>
+              <span class="meta-value" id="relSize">5.5 م.ب تقريباً</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">توافق النظام</span>
+              <span class="meta-value ltr">API 24 – 37</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">تاريخ النشر</span>
+              <span class="meta-value" id="relDate">متاح الآن</span>
+            </div>
+          </div>
+
+          <div class="release-status-line" id="relStatusLine">
+            <span class="status-dot"></span>
+            <span>جاري قراءة آخر بيانات الإصدار من GitHub...</span>
+          </div>
+
+          <a class="btn btn-primary" id="cardDownloadBtn" href="https://github.com/albrhe1466-dotcom/Masar/releases/latest">
+            تنزيل الملف المباشر (APK)
+          </a>
+
+          <div class="release-links">
+            <a href="https://github.com/albrhe1466-dotcom/Masar/releases" target="_blank" rel="noopener">كل الإصدارات السابقة</a>
+            <a href="#install">ما تعرف كيف تثبّته؟ اضغط هنا</a>
+          </div>
+
+          <p class="release-disclaimer">
+            تنبيه واضح: <strong>مسار ليس تطبيق Android Auto ولا Android Automotive OS</strong>. هو تطبيق أندرويد عادي يُثبَّت مباشرة على الجوال أو على شاشة السيارة التي تعمل بنظام أندرويد الكامل.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Live Interactive Preview -->
+    <section id="preview">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">معاينة حية للواجهة</span>
+          <h2 class="section-title">جرّب مسار بنفسك قبل ما تحمّله</h2>
+          <p class="section-sub">
+            بدّل بين شاشة سيارة 12 بوصة والجوال، جرّب شريط الدول، افتح قناة وجرّب شريط التقديم والدرج السفلي، شغّل موالف الموجات أو عدّل حجم الخط والمظهر من تبويب الإعدادات.
+          </p>
+        </div>
+
+        <div class="preview-controls">
+          <div class="segmented" role="group" aria-label="اختيار إطار العرض">
+            <button type="button" id="frameCarBtn" class="active">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M8 19v2M16 19v2"></path></svg>
+              شاشة سيارة 12 بوصة
+            </button>
+            <button type="button" id="framePhoneBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
+              جوال أندرويد
+            </button>
+          </div>
+
+          <div class="live-fetch-row">
+            <span id="iptvSyncNote">معروض قوائم حقيقية محفوظة للمعاينة السريعة</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="syncIptvBtn">فحص عدد القنوات الآن</button>
+          </div>
+        </div>
+
+        <div class="device-stage">
+          <div class="device-shell mode-car" id="deviceShell">
+            <!-- Car side touch bezel -->
+            <div class="car-side-rail" aria-hidden="true">
+              <span class="rail-clock" id="carClock">10:15</span>
+              <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+                <button class="rail-btn" type="button" tabindex="-1" title="الرئيسية">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg>
+                </button>
+                <button class="rail-btn" type="button" tabindex="-1" title="رجوع">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>
+                </button>
+                <button class="rail-btn" type="button" tabindex="-1" title="الصوت">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+                </button>
+              </div>
+              <span style="font-size:0.66rem;opacity:0.65;">لمس</span>
+            </div>
+
+            <!-- Interactive Miniature Masar App -->
+            <div class="masar-app" id="masarApp">
+              <div class="app-topbar">
+                <div class="app-topbar-title">
+                  <svg width="22" height="22" viewBox="0 0 108 108" aria-hidden="true">
+                    <rect width="108" height="108" rx="22" fill="#17845B"></rect>
+                    <path d="M34 57A21 21 0 1 1 74.5 54" fill="none" stroke="#E4D7BC" stroke-width="4" stroke-linecap="round"></path>
+                    <path d="M30 67L70 37" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"></path>
+                  </svg>
+                  <span id="appTopbarTitle">مسار • البث المباشر</span>
+                </div>
+                <span class="app-topbar-meta" id="appTopbarCountry">السعودية</span>
+              </div>
+
+              <!-- Country Strip -->
+              <div class="app-country-strip" id="appCountryStrip" role="tablist" aria-label="اختيار البلد"></div>
+
+              <!-- Main body views -->
+              <div class="app-body">
+                <!-- TAB 1: Home / Live TV -->
+                <div class="app-view active" id="view-home">
+                  <div class="tv-cat-bar" id="tvCatBar"></div>
+                  <div id="tvHeroSlot"></div>
+                  <div class="tv-grid" id="tvGrid"></div>
+                </div>
+
+                <!-- TAB 2: Podcasts -->
+                <div class="app-view" id="view-podcasts">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+                    <div class="radio-subtabs" style="margin-bottom:0;">
+                      <button type="button" id="podFilterShows" class="active">البرامج</button>
+                      <button type="button" id="podFilterSaved">المحفوظات بدون إنترنت</button>
+                    </div>
+                    <button type="button" class="ep-dl-btn" id="podBackBtn" style="display:none;">العودة للبرامج</button>
+                  </div>
+                  <div id="podContent"></div>
+                </div>
+
+                <!-- TAB 3: Radio -->
+                <div class="app-view" id="view-radio">
+                  <div class="radio-subtabs">
+                    <button type="button" id="radioModeNet" class="active">راديو الإنترنت</button>
+                    <button type="button" id="radioModeFm">موالف الموجات</button>
+                  </div>
+
+                  <div id="radioNetPanel">
+                    <div class="radio-hero">
+                      <div style="flex:1;min-width:170px;">
+                        <div style="margin-bottom:5px;">
+                          <span class="live-badge"><span class="live-dot"></span>مباشرة</span>
+                        </div>
+                        <div id="activeRadioName" style="font-weight:800;font-size:1.05em;">إذاعة القرآن الكريم</div>
+                        <div id="activeRadioSub" style="font-size:0.78em;color:#e4d7bc;">اختر إذاعة للتشغيل — تضبط أمواج الصوت تلقائياً</div>
+                      </div>
+                      <canvas class="wave-canvas" id="waveCanvas" width="236" height="88" aria-hidden="true"></canvas>
+                      <button type="button" class="play-circle" id="radioPlayToggle" aria-label="تشغيل أو إيقاف الراديو" style="border:none;width:44px;height:44px;background:#fff;color:#0d563b;">
+                        <svg id="radioPlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+                      </button>
+                    </div>
+                    <div class="tv-grid" id="radioGrid"></div>
+                  </div>
+
+                  <div id="radioFmPanel" style="display:none;">
+                    <div class="fm-box">
+                      <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(23,132,91,0.45);color:#e4d7bc;font-size:0.76em;font-weight:700;margin-bottom:10px;">
+                        معاينة موالف شاشة السيارة (87.5 – 108.0 ميجاهرتز)
+                      </span>
+                      <div>
+                        <span class="fm-freq-readout" id="fmFreqReadout">91.5</span>
+                        <span style="display:block;font-size:0.84em;color:#c9b58c;margin-top:2px;">ميجاهرتز</span>
+                      </div>
+                      <input type="range" class="fm-slider" id="fmSlider" min="87.5" max="108.0" step="0.1" value="91.5" aria-label="مؤشر التردد" />
+                      <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;">
+                        <button type="button" class="ep-dl-btn" id="fmSeekDown">السابقة</button>
+                        <button type="button" class="ep-dl-btn saved" id="fmStepDown">− 0.1</button>
+                        <button type="button" class="ep-dl-btn saved" id="fmStepUp">+ 0.1</button>
+                        <button type="button" class="ep-dl-btn" id="fmSeekUp">التالية</button>
+                      </div>
+                      <p id="fmMatchLabel" style="margin:10px 0 0;font-size:0.82em;color:#c9b58c;">المضبوط حالياً: إذاعة الرياض</p>
+                    </div>
+                    <div class="fm-preset-list" id="fmPresetList"></div>
+                  </div>
+                </div>
+
+                <!-- TAB 4: Settings (8 exact widgets) -->
+                <div class="app-view" id="view-settings">
+                  <div class="settings-grid">
+                    <div class="set-card">
+                      <p class="set-title">دقة الفيديو</p>
+                      <p class="set-desc">خياران فقط للحفاظ على سرعة البدء وثبات الصورة</p>
+                      <div class="chip-row">
+                        <button type="button" class="set-chip active" data-quality="1080p HD" dir="ltr">1080p HD</button>
+                        <button type="button" class="set-chip" data-quality="720p" dir="ltr">720p</button>
+                      </div>
+                    </div>
+
+                    <div class="set-card">
+                      <p class="set-title">حجم الخط</p>
+                      <p class="set-desc">الحجم الحالي: <span id="appFontPct">100%</span></p>
+                      <input type="range" id="appFontSlider" min="85" max="135" step="5" value="100" style="width:100%;accent-color:#c9b58c;" />
+                    </div>
+
+                    <div class="set-card">
+                      <p class="set-title">المظهر والسطوع</p>
+                      <p class="set-desc">جرّب التبديل مباشرة داخل المعاينة</p>
+                      <div class="chip-row">
+                        <button type="button" class="set-chip active" data-app-theme="dark">الوضع الليلي</button>
+                        <button type="button" class="set-chip" data-app-theme="light">الوضع النهاري</button>
+                        <button type="button" class="set-chip" data-app-theme="auto">تلقائي</button>
+                      </div>
+                    </div>
+
+                    <div class="set-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                      <div>
+                        <p class="set-title">التشغيل التلقائي</p>
+                        <p class="set-desc" style="margin:0;">استئناف آخر قناة أو إذاعة عند الفتح</p>
+                      </div>
+                      <button type="button" class="toggle-switch" id="toggleAutoPlay" aria-label="التشغيل التلقائي"><span class="toggle-knob"></span></button>
+                    </div>
+
+                    <div class="set-card">
+                      <p class="set-title">التخزين المؤقت والتنزيلات</p>
+                      <p class="set-desc">البودكاست المحفوظ: <span id="setSavedMb">18.4</span> م.ب • المؤقت: <span id="setCacheMb">24.6</span> م.ب</p>
+                      <button type="button" class="ep-dl-btn saved" id="clearAppCacheBtn">مسح الذاكرة المؤقتة</button>
+                    </div>
+
+                    <div class="set-card">
+                      <p class="set-title">سرعة التحميل والتخزين</p>
+                      <p class="set-desc" id="bufferDesc">أسرع بدء ممكن للبث على الإنترنت السريع</p>
+                      <div class="chip-row">
+                        <button type="button" class="set-chip active" data-buffer="fast">تشغيل فوري وسريع</button>
+                        <button type="button" class="set-chip" data-buffer="stable">ثبات عالي</button>
+                      </div>
+                    </div>
+
+                    <div class="set-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                      <div>
+                        <p class="set-title">إبقاء الشاشة مضاءة</p>
+                        <p class="set-desc" style="margin:0;">منع انطفاء الشاشة أثناء البث المباشر</p>
+                      </div>
+                      <button type="button" class="toggle-switch on" id="toggleKeepOn" aria-label="إبقاء الشاشة مضاءة"><span class="toggle-knob"></span></button>
+                    </div>
+
+                    <div class="set-card">
+                      <p class="set-title">البلد الافتراضي</p>
+                      <p class="set-desc">يُفتح تلقائياً عند تشغيل التطبيق</p>
+                      <select id="defaultCountrySelect" style="width:100%;height:36px;border-radius:9px;border:1px solid var(--app-line);background:var(--app-bg);color:var(--app-text);padding:0 10px;font-weight:700;"></select>
+                    </div>
+                  </div>
+                  <p style="text-align:center;color:var(--app-muted);font-size:0.78em;margin:14px 0 2px;font-weight:700;">الإصدار 1.0.1</p>
+                </div>
+              </div>
+
+              <!-- Mini Audio Player -->
+              <div class="app-mini-player" id="appMiniPlayer">
+                <div style="min-width:0;flex:1;">
+                  <div id="miniTitle" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+                  <div id="miniSub" style="font-size:0.84em;color:#e4d7bc;">—</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="ep-dl-btn saved" id="miniSpeedBtn" style="display:none;">1×</button>
+                  <button type="button" class="ep-dl-btn" id="miniPlayBtn">إيقاف</button>
+                  <button type="button" class="ep-dl-btn" id="miniCloseBtn">إغلاق</button>
+                </div>
+              </div>
+
+              <!-- Bottom Nav (RTL: الرئيسية -> بودكاست -> راديو -> الإعدادات) -->
+              <div class="app-bottom-nav" role="tablist" aria-label="أقسام التطبيق">
+                <button type="button" class="app-tab-btn active" data-app-tab="home">
+                  <span class="tab-pill">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3z"></path></svg>
+                  </span>
+                  الرئيسية
+                </button>
+                <button type="button" class="app-tab-btn" data-app-tab="podcasts">
+                  <span class="tab-pill">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="6" y="3" width="15" height="14" rx="2"></rect><path d="m11 7 6 3-6 3V7z"></path><path d="M3 7v12a2 2 0 0 0 2 2h12"></path></svg>
+                  </span>
+                  بودكاست
+                </button>
+                <button type="button" class="app-tab-btn" data-app-tab="radio">
+                  <span class="tab-pill">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"></rect><path d="M6 8 17 3"></path><circle cx="9" cy="14.5" r="2.2"></circle><path d="M14 13h4M14 16h4"></path></svg>
+                  </span>
+                  راديو
+                </button>
+                <button type="button" class="app-tab-btn" data-app-tab="settings">
+                  <span class="tab-pill">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                  </span>
+                  الإعدادات
+                </button>
+              </div>
+
+              <!-- Interactive TV Fullscreen Player Overlay -->
+              <div class="tv-player-overlay" id="tvPlayerOverlay" aria-label="مشغّل البث المباشر التجريبي">
+                <div class="player-top">
+                  <div class="player-top-info">
+                    <button type="button" class="ep-dl-btn" id="playerCloseBtn">رجوع</button>
+                    <div>
+                      <div id="playerChName" style="font-weight:800;">السعودية</div>
+                      <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+                        <span class="live-badge"><span class="live-dot"></span>مباشرة</span>
+                        <span id="playerChCat" style="font-size:0.75em;color:#e4d7bc;">عامة</span>
+                      </div>
+                    </div>
+                  </div>
+                  <span style="font-size:0.74em;color:#c9b58c;" id="playerQualityBadge" dir="ltr">1080p HD</span>
+                </div>
+
+                <div class="player-center">
+                  <div class="player-signal-rings" id="playerMonogram">س</div>
+                  <div style="font-weight:700;color:#e4d7bc;">معاينة وضع البث المباشر داخل المشغّل</div>
+                  <div style="font-size:0.8em;color:#9eaba4;margin-top:4px;">في التطبيق الفعلي يعمل البث عبر Media3 ExoPlayer بسرعة بدء فورية</div>
+                </div>
+
+                <div class="player-bottom">
+                  <div class="player-scrub-row">
+                    <span id="playerLiveOffset" style="min-width:74px;color:#e4d7bc;font-weight:700;">مباشر الآن</span>
+                    <input type="range" id="playerTimeline" min="0" max="100" value="100" aria-label="الشريط الزمني" />
+                  </div>
+                  <div class="player-btn-row">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <button type="button" class="ep-dl-btn saved" id="playerBackLiveBtn">العودة للبث المباشر</button>
+                      <button type="button" class="ep-dl-btn" id="playerRewindBtn">رجوع 10 ثوانٍ</button>
+                    </div>
+                    <button type="button" class="ep-dl-btn saved" id="playerDrawerToggle">القنوات</button>
+                  </div>
+                  <div class="player-drawer" id="playerDrawer"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Masar / Real Engineering -->
+    <section class="alt-band" id="why">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">ليش سوّينا مسار؟</span>
+          <h2 class="section-title">أربع مشاكل حقيقية على شاشات السيارة، وكيف عالجناها</h2>
+          <p class="section-sub">
+            معظم تطبيقات البث الموجودة إمّا مخصصة لمتاجر التلفزيون أو مليانة إعلانات منبثقة وتعلّق على اتصال الجوال أثناء السفر. هنا خلاصة القرارات العملية خلف الكود.
+          </p>
+        </div>
+
+        <div class="notes-grid">
+          <article class="note-card reveal">
+            <span class="note-num">01</span>
+            <h3>تفتح التطبيق فتقعد تنتظر شاشة سوداء</h3>
+            <p>
+              مسار يخزّن قوائم القنوات والإذاعات محلياً ويحدّثها بهدوء في الخلفية فور الفتح، مع ذاكرة تخزين للشعارات توصل لـ 150 م.ب حتى ما تعيد تحميل نفس الشعار كل مرة.
+            </p>
+            <div class="note-tech">Room + DataStore + Coil Disk Cache + جلب مسبق بالخلفية</div>
+          </article>
+
+          <article class="note-card reveal">
+            <span class="note-num">02</span>
+            <h3>البث يقطّع على الخطوط السريعة</h3>
+            <p>
+              في الإعدادات تقدر تبدّل بين «تشغيل فوري وسريع» للواي فاي والإنترنت الثابت، و«ثبات عالي» اللي يعطي مخزن مؤقت أكبر لتفادي التقطيع عند تغيّر الأبراج. وإذا تعثّرت قناة، يظهر لك زر إعادة المحاولة أو القناة التالية بعد 10 ثوانٍ بدل ما يعلّق المشغّل.
+            </p>
+            <div class="note-tech">Media3 ExoPlayer DefaultLoadControl + مهلة اتصال 10 ثوانٍ</div>
+          </article>
+
+          <article class="note-card reveal">
+            <span class="note-num">03</span>
+            <h3>مشاكل الخطوط وأعلام الإيموجي على أندرويد 7–11</h3>
+            <p>
+              كثير من شاشات السيارة الصينية تكسر إيموجي الأعلام أو تطلع خط عربي متقطّع. لذلك دمجنا خط Cairo الأصلي (عادي، متوسط، عريض) داخل APK ورسمنا الـ 11 علماً كملفات VectorDrawable مستقلة، بدون أي اعتماد على إيموجي النظام.
+            </p>
+            <div class="note-tech">Static Cairo TTF + 11 VectorDrawable + Desugaring لـ API 24</div>
+          </article>
+
+          <article class="note-card reveal">
+            <span class="note-num">04</span>
+            <h3>التطبيقات اللي تمنع التدوير وتفصل الصوت</h3>
+            <p>
+              في أندرويد 12 إلى 17، مسار يتكيّف مع العرض والارتفاع بدون قفل اتجاه، ويشغّل الراديو والبودكاست داخل خدمة نظام حقيقية عشان تفتح الخرائط أو تطفي الشاشة والصوت ما ينقطع.
+            </p>
+            <div class="note-tech">Media3 MediaSessionService + تخطيط متكيّف دون قفل اتجاه</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Countries Coverage -->
+    <section id="countries">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">النطاق الجغرافي</span>
+          <h2 class="section-title">11 دولة فقط — الخليج العربي واليمن وشمال أفريقيا</h2>
+          <p class="section-sub">
+            كل دولة لها علمها المرسوم بدقة، قوائم قنوات وإذاعات حية مرتبطة بمصادر عامة مفتوحة، وترددات FM جاهزة لشاشات السيارة المتوافقة.
+          </p>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="segmented" role="group" aria-label="تصفية المنطقة">
+            <button type="button" class="active" data-region-filter="all">الكل (11)</button>
+            <button type="button" data-region-filter="gulf">الخليج واليمن (7)</button>
+            <button type="button" data-region-filter="maghreb">شمال أفريقيا (4)</button>
+          </div>
+          <input type="search" class="search-input" id="countrySearchInput" placeholder="ابحث باسم الدولة أو قناة أو إذاعة..." aria-label="البحث في الدول" />
+        </div>
+
+        <div class="countries-grid" id="countriesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Install Wizard -->
+    <section class="alt-band" id="install">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">التثبيت المباشر</span>
+          <h2 class="section-title">طريقة التثبيت خطوة بخطوة حسب جهازك</h2>
+          <p class="section-sub">
+            اختر نوع جهازك وإصدار الأندرويد وطريقة نقل الملف، وبتطلع لك الخطوات المطلوبة بالضبط بدون كلام زايد.
+          </p>
+        </div>
+
+        <div class="wizard-box reveal">
+          <div class="wizard-controls">
+            <div class="wizard-group">
+              <label>الجهاز</label>
+              <div class="segmented" id="wizDevice">
+                <button type="button" data-val="car" class="active">شاشة سيارة 11–12"</button>
+                <button type="button" data-val="phone">جوال أو تابلت</button>
+              </div>
+            </div>
+            <div class="wizard-group">
+              <label>إصدار أندرويد</label>
+              <div class="segmented" id="wizVer">
+                <button type="button" data-val="old">7 – 9</button>
+                <button type="button" data-val="mid" class="active">10 – 12</button>
+                <button type="button" data-val="new">13 – 17</button>
+              </div>
+            </div>
+            <div class="wizard-group">
+              <label>طريقة النقل</label>
+              <div class="segmented" id="wizMethod">
+                <button type="button" data-val="usb" class="active">فلاشة USB</button>
+                <button type="button" data-val="browser">المتصفح مباشرة</button>
+              </div>
+            </div>
+          </div>
+
+          <ol class="steps-list" id="wizardSteps"></ol>
+          <div class="headunit-note" id="wizardNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Specs, Permissions & Developer Info -->
+    <section id="specs">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">الشفافية والتفاصيل التقنية</span>
+          <h2 class="section-title">مواصفات البناء والصلاحيات المستخدمة</h2>
+          <p class="section-sub">
+            بدون غموض: هنا كل بيانات الحزمة والصلاحيات المطلوبة في <span class="code-inline">AndroidManifest.xml</span> وسبب وجود كل وحدة منها.
+          </p>
+        </div>
+
+        <div class="specs-layout">
+          <div class="panel reveal">
+            <h3>بطاقة البناء (v1.0.1)</h3>
+            <table class="spec-table">
+              <tr><th>معرّف الحزمة</th><td><span class="code-inline">com.masar.app</span></td></tr>
+              <tr><th>رقم الإصدار</th><td><span class="code-inline">1.0.1 (versionCode 2)</span></td></tr>
+              <tr><th>نطاق الأندرويد</th><td><span class="code-inline">minSdk 24 • targetSdk 37 • compileSdk 37</span></td></tr>
+              <tr><th>محرك الفيديو والصوت</th><td>Media3 ExoPlayer 1.11.2 (HLS / Icecast / MP3)</td></tr>
+              <tr><th>الواجهة والخط</th><td>Jetpack Compose + Material 3 + Cairo (محلي)</td></tr>
+              <tr><th>التخزين المحلي</th><td>Room 2.7.0 + DataStore + Coil 2.7.0 (SVG)</td></tr>
+              <tr><th>مصادر البث</th><td>iptv-org • Radio Browser • RSS / iTunes</td></tr>
+              <tr><th>دقة الفيديو في الإعدادات</th><td><span class="code-inline">1080p HD</span> و <span class="code-inline">720p</span> فقط</td></tr>
+            </table>
+          </div>
+
+          <div class="panel reveal">
+            <h3>الصلاحيات وسبب كل صلاحية</h3>
+            <table class="spec-table">
+              <tr>
+                <th><span class="code-inline">INTERNET</span></th>
+                <td>تشغيل البث المباشر، تحميل الشعارات الرسمية، وجلب حلقات البودكاست.</td>
+              </tr>
+              <tr>
+                <th><span class="code-inline">ACCESS_NETWORK_STATE</span></th>
+                <td>التحقق من حالة الاتصال وتقديم رسائل خطأ عربية واضحة عند انقطاعه.</td>
+              </tr>
+              <tr>
+                <th><span class="code-inline">FOREGROUND_SERVICE_MEDIA_PLAYBACK</span></th>
+                <td>استمرار صوت الراديو والبودكاست عند الانتقال لتطبيق الخرائط أو إطفاء الشاشة.</td>
+              </tr>
+              <tr>
+                <th><span class="code-inline">POST_NOTIFICATIONS</span></th>
+                <td>إظهار أزرار التشغيل والإيقاف في الإشعارات على أندرويد 13 فما فوق.</td>
+              </tr>
+              <tr>
+                <th><span class="code-inline">WAKE_LOCK</span></th>
+                <td>منع توقف الصوت أثناء التشغيل الطويل على الطريق.</td>
+              </tr>
+              <tr>
+                <th><span class="code-inline">usesCleartextTraffic</span></th>
+                <td>دعم روابط الإذاعات القديمة التي لا تزال تبث عبر HTTP فقط.</td>
+              </tr>
+            </table>
+
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>بناء التطبيق محلياً للمطورين</span>
+                <button type="button" class="ep-dl-btn" id="copyBuildCmdBtn">نسخ الأمر</button>
+              </div>
+              <pre id="buildCmdPre">git clone https://github.com/albrhe1466-dotcom/Masar.git
+cd Masar
+./gradlew testDebugUnitTest assembleRelease</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="alt-band" id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">أسئلة تتكرر كثير</span>
+          <h2 class="section-title">إجابات مختصرة وواضحة</h2>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <svg width="32" height="32" viewBox="0 0 108 108" aria-hidden="true" style="border-radius:8px;flex-shrink:0;">
+          <rect width="108" height="108" rx="24" fill="#0D563B"></rect>
+          <path d="M34 57A21 21 0 1 1 74.5 54" fill="none" stroke="#C9B58C" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="54" cy="44.3" r="3.4" fill="#FFFFFF"></circle>
+          <path d="M30 66L41 66L69 38" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+          <path d="M64 34L77 32L74 45L70 39.5Z" fill="#0D563B" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"></path>
+        </svg>
+        <div>
+          <strong style="color:var(--text);">مسار — الإصدار 1.0.1</strong>
+          <div style="font-size:0.82rem;">تطبيق أندرويد مفتوح المصدر للبث المباشر والراديو والبودكاست العربي</div>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/albrhe1466-dotcom/Masar" target="_blank" rel="noopener">المستودع</a>
+        <a href="https://github.com/albrhe1466-dotcom/Masar/releases" target="_blank" rel="noopener">الإصدارات (APK)</a>
+        <a href="https://github.com/albrhe1466-dotcom/Masar/issues" target="_blank" rel="noopener">الإبلاغ عن مشكلة</a>
+        <a href="#top">للأعلى ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         1. Crisp Inline SVG Flags (exact 11 countries, zero emojis)
+         ============================================================ */
+      const FLAGS = {
+        sa: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect width="48" height="32" fill="#006C35"/><rect x="11" y="10.5" width="26" height="1.4" fill="#fff"/><path d="M12 13.5c3-3.3 6 2 9-1 2.5-2.5 4 2.3 6.5-.3 2.5-2.4 5 2.6 8.5.3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M14 16.2h20" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M13 22.2 32 21.5v1.7L13 22.6z" fill="#fff"/><rect x="32" y="19.8" width="1.5" height="5.1" fill="#fff"/><rect x="33.5" y="21.4" width="3.2" height="1.9" fill="#fff"/><circle cx="37.6" cy="22.35" r="1.25" fill="#fff"/></svg>`,
+        ae: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect x="12" y="0" width="36" height="10.67" fill="#00732F"/><rect x="12" y="10.67" width="36" height="10.66" fill="#fff"/><rect x="12" y="21.33" width="36" height="10.67" fill="#000"/><rect x="0" y="0" width="12" height="32" fill="#FF0000"/></svg>`,
+        qa: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect width="48" height="32" fill="#8A1538"/><path d="M0 0h12.5l5 1.78-5 1.78 5 1.77-5 1.78 5 1.78-5 1.78 5 1.77-5 1.78 5 1.78-5 1.78 5 1.78-5 1.77 5 1.78-5 1.78 5 1.78-5 1.78 5 1.78L12.5 32H0z" fill="#fff"/></svg>`,
+        bh: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect width="48" height="32" fill="#CE1126"/><path d="M0 0h12l7.2 3.2L12 6.4l7.2 3.2L12 12.8l7.2 3.2L12 19.2l7.2 3.2L12 25.6l7.2 3.2L12 32H0z" fill="#fff"/></svg>`,
+        om: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect x="14" y="0" width="34" height="10.67" fill="#fff"/><rect x="14" y="10.67" width="34" height="10.66" fill="#DB161B"/><rect x="14" y="21.33" width="34" height="10.67" fill="#008000"/><rect x="0" y="0" width="14" height="32" fill="#DB161B"/><path d="M4.2 4.5 9.8 9.8M9.8 4.5 4.2 9.8" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M7 3.8v5.7c0 1.3-1.8 1.3-1.8 0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+        kw: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect x="0" y="0" width="48" height="10.67" fill="#007A3D"/><rect x="0" y="10.67" width="48" height="10.66" fill="#fff"/><rect x="0" y="21.33" width="48" height="10.67" fill="#CE1126"/><path d="M0 0l12 10.67v10.66L0 32z" fill="#000"/></svg>`,
+        ye: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect x="0" y="0" width="48" height="10.67" fill="#CE1126"/><rect x="0" y="10.67" width="48" height="10.66" fill="#fff"/><rect x="0" y="21.33" width="48" height="10.67" fill="#000"/></svg>`,
+        ma: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect width="48" height="32" fill="#C1272D"/><path d="M24 8.6l4.35 13.38-11.39-8.27h14.08l-11.39 8.27z" fill="none" stroke="#006233" stroke-width="1.5"/></svg>`,
+        dz: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect x="0" y="0" width="24" height="32" fill="#006633"/><rect x="24" y="0" width="24" height="32" fill="#fff"/><circle cx="24" cy="16" r="8" fill="#D21034"/><circle cx="25.9" cy="16" r="6.4" fill="#fff"/><path d="M28.2 13.1l.7 2.2h2.3l-1.9 1.3.7 2.2-1.8-1.4-1.8 1.4.7-2.2-1.9-1.3h2.3z" fill="#D21034"/></svg>`,
+        tn: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect width="48" height="32" fill="#E70013"/><circle cx="24" cy="16" r="8.5" fill="#fff"/><circle cx="24" cy="16" r="5.8" fill="#E70013"/><circle cx="25.4" cy="16" r="4.6" fill="#fff"/><path d="M26.2 13.2l.5 1.9h2l-1.6 1.1.6 1.9-1.5-1.2-1.5 1.2.6-1.9-1.6-1.1h2z" fill="#E70013"/></svg>`,
+        eg: `<svg class="flag-svg" viewBox="0 0 48 32" aria-hidden="true"><rect x="0" y="0" width="48" height="10.67" fill="#CE1126"/><rect x="0" y="10.67" width="48" height="10.66" fill="#fff"/><rect x="0" y="21.33" width="48" height="10.67" fill="#000"/><path d="M24 11.8l1.1 1-.4 1 2.5-.2v4.2l-1.3.8-.4 1.3h-3l-.4-1.3-1.3-.8v-4.2l2.5.2-.4-1z" fill="#C09300"/><rect x="23.5" y="14.5" width="1" height="3.2" fill="#fff"/></svg>`
+      };
+
+      function getLargeFlag(code) {
+        return (FLAGS[code] || "").replace('class="flag-svg"', 'class="flag-svg-lg"');
+      }
+
+      /* ============================================================
+         2. Verified 11-Country Catalog Data (real Arab broadcasters)
+         ============================================================ */
+      const COUNTRIES = [
+        {
+          code: "sa",
+          name: "المملكة العربية السعودية",
+          short: "السعودية",
+          region: "gulf",
+          regionLabel: "الخليج العربي",
+          channels: [
+            { id: "sa1", name: "السعودية", cat: "عامة", mono: "س" },
+            { id: "sa2", name: "الإخبارية السعودية", cat: "أخبار", mono: "إخ" },
+            { id: "sa3", name: "القرآن الكريم", cat: "دينية", mono: "ق" },
+            { id: "sa4", name: "السنة النبوية", cat: "دينية", mono: "سن" },
+            { id: "sa5", name: "الرياضية السعودية ١", cat: "رياضة", mono: "ر١" },
+            { id: "sa6", name: "قناة إس بي سي", cat: "ترفيه", mono: "س" },
+            { id: "sa7", name: "الشرق للأخبار", cat: "أخبار", mono: "ش" },
+            { id: "sa8", name: "الثقافية السعودية", cat: "ثقافة", mono: "ث" }
+          ],
+          radios: [
+            { id: "rs1", name: "إذاعة القرآن الكريم السعودية", tag: "دينية" },
+            { id: "rs2", name: "إذاعة الرياض", tag: "عامة" },
+            { id: "rs3", name: "إم بي سي إف إم", tag: "ترفيه" },
+            { id: "rs4", name: "بانوراما إف إم", tag: "موسيقى" },
+            { id: "rs5", name: "العربية إف إم", tag: "أخبار" }
+          ],
+          fm: [
+            { f: 91.5, n: "إذاعة الرياض" },
+            { f: 93.8, n: "القرآن الكريم" },
+            { f: 98.0, n: "ميكس إف إم" },
+            { f: 100.0, n: "بانوراما إف إم" },
+            { f: 101.0, n: "ألف ألف إف إم" },
+            { f: 103.8, n: "إم بي سي إف إم" },
+            { f: 105.0, n: "روتانا إف إم" }
+          ]
+        },
+        {
+          code: "ae",
+          name: "الإمارات العربية المتحدة",
+          short: "الإمارات",
+          region: "gulf",
+          regionLabel: "الخليج العربي",
+          channels: [
+            { id: "ae1", name: "تلفزيون دبي", cat: "عامة", mono: "د" },
+            { id: "ae2", name: "تلفزيون الشارقة", cat: "عامة", mono: "ش" },
+            { id: "ae3", name: "الشارقة الرياضية", cat: "رياضة", mono: "شر" },
+            { id: "ae4", name: "تلفزيون عجمان", cat: "عامة", mono: "ع" },
+            { id: "ae5", name: "تلفزيون الفجيرة", cat: "عامة", mono: "ف" },
+            { id: "ae6", name: "سي إن بي سي عربية", cat: "اقتصاد", mono: "س" },
+            { id: "ae7", name: "المشهد", cat: "أخبار", mono: "م" }
+          ],
+          radios: [
+            { id: "ra1", name: "نور دبي", tag: "عامة" },
+            { id: "ra2", name: "إذاعة الشارقة", tag: "عامة" },
+            { id: "ra3", name: "إذاعة القرآن الكريم الشارقة", tag: "دينية" },
+            { id: "ra4", name: "العربية ٩٩ إف إم", tag: "أخبار" }
+          ],
+          fm: [
+            { f: 93.9, n: "نور دبي" },
+            { f: 94.4, n: "إذاعة الشارقة" },
+            { f: 95.8, n: "إمارات إف إم" },
+            { f: 99.0, n: "العربية ٩٩" },
+            { f: 104.4, n: "فيرجن راديو دبي" }
+          ]
+        },
+        {
+          code: "qa",
+          name: "قطر",
+          short: "قطر",
+          region: "gulf",
+          regionLabel: "الخليج العربي",
+          channels: [
+            { id: "qa1", name: "تلفزيون قطر", cat: "عامة", mono: "ق" },
+            { id: "qa2", name: "تلفزيون قطر ٢", cat: "عامة", mono: "ق٢" },
+            { id: "qa3", name: "القرآن الكريم قطر", cat: "دينية", mono: "قك" },
+            { id: "qa4", name: "الجزيرة الوثائقية", cat: "وثائقية", mono: "جو" },
+            { id: "qa5", name: "قناة الريان", cat: "ثقافة", mono: "ري" }
+          ],
+          radios: [
+            { id: "rq1", name: "إذاعة قطر", tag: "عامة" },
+            { id: "rq2", name: "صوت الخليج", tag: "موسيقى" },
+            { id: "rq3", name: "إذاعة القرآن قطر", tag: "دينية" }
+          ],
+          fm: [
+            { f: 92.0, n: "إذاعة قطر" },
+            { f: 99.6, n: "صوت الخليج" },
+            { f: 103.4, n: "القرآن قطر" }
+          ]
+        },
+        {
+          code: "bh",
+          name: "البحرين",
+          short: "البحرين",
+          region: "gulf",
+          regionLabel: "الخليج العربي",
+          channels: [
+            { id: "bh1", name: "تلفزيون البحرين", cat: "عامة", mono: "ب" },
+            { id: "bh2", name: "البحرين الرياضية ١", cat: "رياضة", mono: "ب١" },
+            { id: "bh3", name: "البحرين الرياضية ٢", cat: "رياضة", mono: "ب٢" },
+            { id: "bh4", name: "البحرين للقرآن", cat: "دينية", mono: "ق" }
+          ],
+          radios: [
+            { id: "rb1", name: "إذاعة البحرين", tag: "عامة" },
+            { id: "rb2", name: "القرآن الكريم البحرين", tag: "دينية" }
+          ],
+          fm: [
+            { f: 93.3, n: "إذاعة البحرين" },
+            { f: 98.4, n: "القرآن البحرين" }
+          ]
+        },
+        {
+          code: "om",
+          name: "عُمان",
+          short: "عُمان",
+          region: "gulf",
+          regionLabel: "الخليج العربي",
+          channels: [
+            { id: "om1", name: "تلفزيون عُمان", cat: "عامة", mono: "ع" },
+            { id: "om2", name: "عُمان الرياضية", cat: "رياضة", mono: "عر" },
+            { id: "om3", name: "عُمان الثقافية", cat: "ثقافة", mono: "عث" },
+            { id: "om4", name: "عُمان مباشر", cat: "أخبار", mono: "عم" },
+            { id: "om5", name: "الاستقامة", cat: "دينية", mono: "اس" }
+          ],
+          radios: [
+            { id: "ro1", name: "إذاعة عُمان", tag: "عامة" },
+            { id: "ro2", name: "الوصال", tag: "ترفيه" },
+            { id: "ro3", name: "هلا إف إم", tag: "ترفيه" }
+          ],
+          fm: [
+            { f: 95.3, n: "الوصال" },
+            { f: 99.0, n: "هلا إف إم" },
+            { f: 102.3, n: "إذاعة عُمان" }
+          ]
+        },
+        {
+          code: "kw",
+          name: "الكويت",
+          short: "الكويت",
+          region: "gulf",
+          regionLabel: "الخليج العربي",
+          channels: [
+            { id: "kw1", name: "تلفزيون الكويت ١", cat: "عامة", mono: "ك١" },
+            { id: "kw2", name: "تلفزيون الكويت ٢", cat: "عامة", mono: "ك٢" },
+            { id: "kw3", name: "أخبار الكويت", cat: "أخبار", mono: "أخ" },
+            { id: "kw4", name: "الكويت الرياضية", cat: "رياضة", mono: "كر" },
+            { id: "kw5", name: "القرين", cat: "ثقافة", mono: "قر" },
+            { id: "kw6", name: "إثراء", cat: "دينية", mono: "إث" }
+          ],
+          radios: [
+            { id: "rk1", name: "إذاعة الكويت", tag: "عامة" },
+            { id: "rk2", name: "مارينا إف إم", tag: "ترفيه" },
+            { id: "rk3", name: "القرآن الكريم الكويت", tag: "دينية" }
+          ],
+          fm: [
+            { f: 88.8, n: "مارينا إف إم" },
+            { f: 93.9, n: "القرآن الكويت" },
+            { f: 103.7, n: "إذاعة الكويت" }
+          ]
+        },
+        {
+          code: "ye",
+          name: "اليمن",
+          short: "اليمن",
+          region: "gulf",
+          regionLabel: "الخليج واليمن",
+          channels: [
+            { id: "ye1", name: "اليمن اليوم", cat: "أخبار", mono: "ي" },
+            { id: "ye2", name: "المسيرة", cat: "عامة", mono: "م" },
+            { id: "ye3", name: "الساحات", cat: "عامة", mono: "س" }
+          ],
+          radios: [
+            { id: "ry1", name: "إذاعة صنعاء", tag: "عامة" },
+            { id: "ry2", name: "إذاعة اليمن", tag: "أخبار" }
+          ],
+          fm: [
+            { f: 91.0, n: "إذاعة صنعاء" },
+            { f: 95.0, n: "إذاعة اليمن" }
+          ]
+        },
+        {
+          code: "ma",
+          name: "المغرب",
+          short: "المغرب",
+          region: "maghreb",
+          regionLabel: "شمال أفريقيا",
+          channels: [
+            { id: "ma1", name: "دوزيم المغربية", cat: "عامة", mono: "٢" },
+            { id: "ma2", name: "المغربية", cat: "عامة", mono: "مغ" },
+            { id: "ma3", name: "الرياضية المغربية", cat: "رياضة", mono: "ر" },
+            { id: "ma4", name: "ميدي ١ تي في", cat: "أخبار", mono: "م١" },
+            { id: "ma5", name: "شدى تي في", cat: "ترفيه", mono: "ش" },
+            { id: "ma6", name: "إم بي سي ٥", cat: "دراما", mono: "٥" }
+          ],
+          radios: [
+            { id: "rm1", name: "ميدي ١ راديو", tag: "أخبار" },
+            { id: "rm2", name: "إذاعة أصوات", tag: "عامة" },
+            { id: "rm3", name: "شدى إف إم", tag: "موسيقى" },
+            { id: "rm4", name: "هيت راديو", tag: "موسيقى" }
+          ],
+          fm: [
+            { f: 91.2, n: "إذاعة أصوات" },
+            { f: 95.0, n: "ميدي ١ راديو" },
+            { f: 99.2, n: "شدى إف إم" },
+            { f: 100.3, n: "هيت راديو" }
+          ]
+        },
+        {
+          code: "dz",
+          name: "الجزائر",
+          short: "الجزائر",
+          region: "maghreb",
+          regionLabel: "شمال أفريقيا",
+          channels: [
+            { id: "dz1", name: "الجزائر الدولية ٢٤", cat: "أخبار", mono: "٢٤" },
+            { id: "dz2", name: "الجزائرية الثانية", cat: "عامة", mono: "ج٢" },
+            { id: "dz3", name: "الهداف", cat: "رياضة", mono: "هـ" },
+            { id: "dz4", name: "الوطنية الجزائرية", cat: "عامة", mono: "و" },
+            { id: "dz5", name: "عمو يزيد", cat: "أطفال", mono: "ع" }
+          ],
+          radios: [
+            { id: "rd1", name: "القناة الأولى الجزائرية", tag: "عامة" },
+            { id: "rd2", name: "جيل إف إم", tag: "ترفيه" },
+            { id: "rd3", name: "الإذاعة الجزائرية", tag: "أخبار" }
+          ],
+          fm: [
+            { f: 89.2, n: "القناة الأولى" },
+            { f: 94.7, n: "جيل إف إم" },
+            { f: 98.0, n: "إذاعة الجزائر" }
+          ]
+        },
+        {
+          code: "tn",
+          name: "تونس",
+          short: "تونس",
+          region: "maghreb",
+          regionLabel: "شمال أفريقيا",
+          channels: [
+            { id: "tn1", name: "الوطنية ١ التونسية", cat: "عامة", mono: "و١" },
+            { id: "tn2", name: "الوطنية ٢ التونسية", cat: "عامة", mono: "و٢" },
+            { id: "tn3", name: "موزاييك إف إم", cat: "ترفيه", mono: "مز" }
+          ],
+          radios: [
+            { id: "rt1", name: "موزاييك إف إم", tag: "عامة" },
+            { id: "rt2", name: "جوهرة إف إم", tag: "ترفيه" },
+            { id: "rt3", name: "آي إف إم", tag: "موسيقى" }
+          ],
+          fm: [
+            { f: 94.9, n: "موزاييك إف إم" },
+            { f: 96.0, n: "جوهرة إف إم" },
+            { f: 100.6, n: "آي إف إم" }
+          ]
+        },
+        {
+          code: "eg",
+          name: "مصر",
+          short: "مصر",
+          region: "maghreb",
+          regionLabel: "شمال أفريقيا",
+          channels: [
+            { id: "eg1", name: "المصرية", cat: "عامة", mono: "مص" },
+            { id: "eg2", name: "نايل دراما", cat: "دراما", mono: "ند" },
+            { id: "eg3", name: "إم بي سي مصر", cat: "ترفيه", mono: "م١" },
+            { id: "eg4", name: "إم بي سي مصر ٢", cat: "رياضة", mono: "م٢" },
+            { id: "eg5", name: "الغد", cat: "أخبار", mono: "غ" },
+            { id: "eg6", name: "الراديو ٩٠٩٠", cat: "ترفيه", mono: "٩٠" }
+          ],
+          radios: [
+            { id: "re1", name: "إذاعة القرآن الكريم", tag: "دينية" },
+            { id: "re2", name: "نجوم إف إم", tag: "ترفيه" },
+            { id: "re3", name: "الراديو ٩٠٩٠", tag: "عامة" },
+            { id: "re4", name: "ميجا إف إم", tag: "موسيقى" }
+          ],
+          fm: [
+            { f: 90.9, n: "الراديو ٩٠٩٠" },
+            { f: 92.7, n: "ميجا إف إم" },
+            { f: 98.2, n: "القرآن القاهرة" },
+            { f: 100.6, n: "نجوم إف إم" },
+            { f: 105.3, n: "نغم إف إم" }
+          ]
+        }
+      ];
+
+      const PODCASTS = [
+        {
+          id: "finjan",
+          title: "فنجان",
+          author: "ثمانية",
+          short: "فن",
+          episodes: [
+            { id: "f1", title: "كيف نحافظ على هدوء بالنا في يوم مزدحم؟", dur: "01:14:20", saved: true },
+            { id: "f2", title: "قصة بناء المنتجات التقنية العربية", dur: "58:10", saved: false }
+          ]
+        },
+        {
+          id: "socrat",
+          title: "سقراط",
+          author: "ثمانية",
+          short: "سق",
+          episodes: [
+            { id: "s1", title: "مستقبل النقل والطرق بين المدن", dur: "01:08:45", saved: false },
+            { id: "s2", title: "كواليس تطوير الخدمات الرقمية", dur: "49:30", saved: false }
+          ]
+        },
+        {
+          id: "mortada",
+          title: "مرتدة",
+          author: "ثمانية",
+          short: "مر",
+          episodes: [
+            { id: "m1", title: "قراءة فنية لجولة نهاية الأسبوع", dur: "52:15", saved: false }
+          ]
+        },
+        {
+          id: "swalif",
+          title: "سوالف بزنس",
+          author: "ثمانية",
+          short: "سب",
+          episodes: [
+            { id: "sw1", title: "أخطاء متكررة في إدارة المشاريع الصغيرة", dur: "46:05", saved: false }
+          ]
+        },
+        {
+          id: "ashyaa",
+          title: "أشياء غيرتنا",
+          author: "ثمانية",
+          short: "أش",
+          episodes: [
+            { id: "as1", title: "كيف غيّر الراديو رحلات السفر؟", dur: "34:50", saved: true }
+          ]
+        },
+        {
+          id: "bidoun",
+          title: "بدون ورق",
+          author: "فيصل العقل",
+          short: "بو",
+          episodes: [
+            { id: "bw1", title: "حوار مفتوح عن التعلّم المستمر", dur: "01:22:00", saved: false }
+          ]
+        },
+        {
+          id: "baadams",
+          title: "بعد أمس",
+          author: "أثير",
+          short: "بأ",
+          episodes: [
+            { id: "ba1", title: "ملخص هادئ لأهم أحداث المنطقة", dur: "24:40", saved: false }
+          ]
+        },
+        {
+          id: "abajora",
+          title: "أبجورة",
+          author: "بودكاست أبجورة",
+          short: "أب",
+          episodes: [
+            { id: "ab1", title: "رسائل صوتية للصباح الباكر", dur: "18:30", saved: false }
+          ]
+        },
+        {
+          id: "bast",
+          title: "بسط",
+          author: "محمد فتوح",
+          short: "بس",
+          episodes: [
+            { id: "bt1", title: "تبسيط مفاهيم الطاقة والسيارات الكهربائية", dur: "39:15", saved: false }
+          ]
+        },
+        {
+          id: "koora",
+          title: "بودكاست كورة",
+          author: "موفق وإياد",
+          short: "كر",
+          episodes: [
+            { id: "kr1", title: "أبرز مواجهات الدوريات العربية والعالمية", dur: "44:10", saved: false }
+          ]
+        }
+      ];
+
+      const FAQS = [
+        {
+          q: "هل مسار يشتغل على Android Auto أو شاشات الوكالة بدون نظام أندرويد؟",
+          a: "لا. مسار تطبيق أندرويد قياسي (APK) مصمم للهواتف ولشاشات السيارات التي تعمل بنظام أندرويد الكامل (مثل شاشات 11 و12 بوصة). لا يحتاج Android Auto ولا يعمل على أنظمة الوكالة المغلقة."
+        },
+        {
+          q: "هل التطبيق مجاني وفيه إعلانات أو تسجيل حساب؟",
+          a: "مجاني ومفتوح المصدر بالكامل على GitHub، بدون أي إعلانات أو تتبّع أو تسجيل دخول. حمّل ملف APK وثبّته وابدأ الاستخدام فوراً."
+        },
+        {
+          q: "ليش بعض القنوات العامة أحياناً ما تشتغل أو تقطع؟",
+          a: "القنوات تُجلب مباشرة من قوائم iptv-org العامة والمفتوحة. بعض القنوات تكون مقيّدة جغرافياً أو تتوقف مؤقتاً من مصدرها. داخل مسار وضعنا مهلة اتصال 10 ثوانٍ حتى ما يعلّق المشغّل مع زر فوري لإعادة المحاولة أو الانتقال للقناة التالية."
+        },
+        {
+          q: "كيف يشتغل موالف الموجات (FM) على الجوال مقارنة بشاشة السيارة؟",
+          a: "في شاشات السيارات التي تحتوي شريحة راديو أو تطبيقات معروفة مثل FYT وTopway وMTCD، يتصل التطبيق بها لإرسال التردد مباشرة. أما في الجوالات التي لا تتيح وصولاً مباشراً لشريحة FM، يربطك التردد تلقائياً بالبث الرقمي الموافق للإذاعة عبر الإنترنت إن توفر."
+        },
+        {
+          q: "هل البودكاست يشتغل فعلاً بدون إنترنت بعد التنزيل؟",
+          a: "نعم. أي حلقة تنزّلها تُحفظ داخل ذاكرة التطبيق الخاصة على الجوال أو شاشة السيارة، وتظهر في تبويب «المحفوظات بدون إنترنت». مسح الذاكرة المؤقتة من الإعدادات لا يحذف حلقاتك المحفوظة."
+        },
+        {
+          q: "وش الفرق بين خيارَي دقة الفيديو 1080p HD و 720p في الإعدادات؟",
+          a: "خلّينا الإعداد بسيطاً بخيارين فقط بدون ازدحام: 1080p HD للشاشات الكبيرة والاتصال السريع، و 720p لتوفير البيانات والحصول على ثبات أفضل على بيانات الجوال أثناء السفر."
+        },
+        {
+          q: "كيف يوصلني التحديث الجديد إذا نزل إصدار بعد 1.0.1؟",
+          a: "في أسفل تبويب الإعدادات يوجد زر «التحقق من التحديثات» يفحص صفحة الإصدارات الرسمية على GitHub مباشرة ويعطيك رابط ملف APK الجديد إذا توفر."
+        },
+        {
+          q: "أين تُحفظ شعارات القنوات والإذاعات؟ ولماذا لا تستخدمون أيقونات ثابتة؟",
+          a: "مسار يجلب الشعارات الرسمية تلقائياً من بيانات المصدر الحي (tvg-logo للقنوات، favicon للإذاعات، وصورة RSS للبودكاست) ثم يخزّنها على الجهاز عبر Coil لتفتح بسرعة فائقة في كل زيارة لاحقة."
+        }
+      ];
+
+      /* ============================================================
+         3. State & Helpers
+         ============================================================ */
+      const state = {
+        countryCode: "sa",
+        appTab: "home",
+        tvCat: "الكل",
+        radioMode: "net",
+        podFilter: "shows",
+        openPodId: null,
+        activeChannel: null,
+        drawerOpen: false,
+        audioActive: false,
+        audioPlaying: false,
+        audioKind: "none",
+        audioTitle: "",
+        audioSub: "",
+        audioSpeedIdx: 1,
+        fmFreq: 91.5,
+        quality: "1080p HD",
+        appTheme: "dark",
+        autoPlay: false,
+        keepOn: true,
+        bufferMode: "fast",
+        cacheMb: 24.6,
+        liveCounts: {}
+      };
+
+      const SPEEDS = [
+        { val: "0.75×" },
+        { val: "1×" },
+        { val: "1.25×" },
+        { val: "1.5×" },
+        { val: "2×" }
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const toastEl = $("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function getCountry(code) {
+        return COUNTRIES.find((c) => c.code === code) || COUNTRIES[0];
+      }
+
+      /* ============================================================
+         4. Site Theme Toggle (persisted)
+         ============================================================ */
+      const savedSiteTheme = localStorage.getItem("masar_site_theme");
+      if (savedSiteTheme === "light" || savedSiteTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedSiteTheme);
+      }
+
+      function updateThemeIcons() {
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        $("themeIconSun").style.display = isLight ? "none" : "block";
+        $("themeIconMoon").style.display = isLight ? "block" : "none";
+      }
+      updateThemeIcons();
+
+      $("themeToggleBtn").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("masar_site_theme", next);
+        updateThemeIcons();
+      });
+
+      /* Mobile Drawer */
+      const mobileMenuBtn = $("mobileMenuBtn");
+      const mobileDrawer = $("mobileDrawer");
+      mobileMenuBtn.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+      mobileDrawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      /* Live clock on car bezel */
+      function tickClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        $("carClock").textContent = `${hh}:${mm}`;
+      }
+      tickClock();
+      setInterval(tickClock, 30000);
+
+      /* ============================================================
+         5. Frame Toggle (Car 12" vs Phone)
+         ============================================================ */
+      const deviceShell = $("deviceShell");
+      $("frameCarBtn").addEventListener("click", () => {
+        deviceShell.classList.remove("mode-phone");
+        deviceShell.classList.add("mode-car");
+        $("frameCarBtn").classList.add("active");
+        $("framePhoneBtn").classList.remove("active");
+      });
+      $("framePhoneBtn").addEventListener("click", () => {
+        deviceShell.classList.remove("mode-car");
+        deviceShell.classList.add("mode-phone");
+        $("framePhoneBtn").classList.add("active");
+        $("frameCarBtn").classList.remove("active");
+      });
+
+      /* ============================================================
+         6. Miniature App Rendering
+         ============================================================ */
+      function renderCountryStrip() {
+        const strip = $("appCountryStrip");
+        strip.innerHTML = COUNTRIES.map((c) => `
+          <button type="button" class="country-pill ${c.code === state.countryCode ? "active" : ""}" data-code="${c.code}">
+            ${FLAGS[c.code]}
+            <span>${c.short}</span>
+          </button>
+        `).join("");
+
+        strip.querySelectorAll(".country-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.countryCode = btn.dataset.code;
+            state.tvCat = "الكل";
+            const c = getCountry(state.countryCode);
+            if (c.fm.length) state.fmFreq = c.fm[0].f;
+            renderCountryStrip();
+            renderTvView();
+            renderRadioView();
+            updateTopbar();
+          });
+        });
+      }
+
+      function updateTopbar() {
+        const c = getCountry(state.countryCode);
+        const titles = {
+          home: "مسار • البث المباشر",
+          podcasts: "بودكاست مسار",
+          radio: "راديو مسار",
+          settings: "الإعدادات"
+        };
+        $("appTopbarTitle").textContent = titles[state.appTab] || "مسار";
+        const count = state.liveCounts[c.code];
+        $("appTopbarCountry").textContent = count ? `${c.short} (${count} قناة متاحة)` : c.short;
+      }
+
+      function switchAppTab(tab) {
+        state.appTab = tab;
+        document.querySelectorAll(".app-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.appTab === tab);
+        });
+        document.querySelectorAll(".app-view").forEach((v) => {
+          v.classList.toggle("active", v.id === `view-${tab}`);
+        });
+        updateTopbar();
+        if (tab === "podcasts") renderPodcastView();
+        if (tab === "radio") renderRadioView();
+      }
+
+      document.querySelectorAll(".app-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchAppTab(btn.dataset.appTab));
+      });
+
+      /* TV View */
+      function renderTvView() {
+        const c = getCountry(state.countryCode);
+        const cats = ["الكل", ...new Set(c.channels.map((ch) => ch.cat))];
+        const catBar = $("tvCatBar");
+        catBar.innerHTML = cats.map((cat) => `
+          <button type="button" class="tv-cat-chip ${cat === state.tvCat ? "active" : ""}" data-cat="${cat}">${cat}</button>
+        `).join("");
+        catBar.querySelectorAll(".tv-cat-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.tvCat = btn.dataset.cat;
+            renderTvView();
+          });
+        });
+
+        const filtered = state.tvCat === "الكل" ? c.channels : c.channels.filter((ch) => ch.cat === state.tvCat);
+        const hero = filtered[0];
+        const rest = filtered.slice(1);
+
+        $("tvHeroSlot").innerHTML = hero ? `
+          <div class="tv-hero-card" data-open-ch="${hero.id}">
+            <div class="ch-monogram">${hero.mono}</div>
+            <div class="ch-meta">
+              <div class="ch-badges">
+                <span class="live-badge"><span class="live-dot"></span>مباشرة</span>
+                <span class="ch-cat">${hero.cat}</span>
+              </div>
+              <p class="ch-name">${hero.name}</p>
+              <p class="ch-hint">اضغط لفتح معاينة المشغّل بملء الشاشة</p>
+            </div>
+            <span class="play-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+            </span>
+          </div>
+        ` : "";
+
+        $("tvGrid").innerHTML = rest.map((ch) => `
+          <div class="tv-card" data-open-ch="${ch.id}">
+            <div class="ch-monogram">${ch.mono}</div>
+            <div class="ch-meta">
+              <p class="ch-name">${ch.name}</p>
+              <div class="ch-badges" style="margin-top:4px;margin-bottom:0;">
+                <span class="live-badge"><span class="live-dot"></span>مباشرة</span>
+                <span style="font-size:0.74em;color:var(--app-muted);">${ch.cat}</span>
+              </div>
+            </div>
+            <span class="play-circle">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+            </span>
+          </div>
+        `).join("");
+
+        document.querySelectorAll("[data-open-ch]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const ch = c.channels.find((x) => x.id === el.dataset.openCh);
+            if (ch) openTvPlayer(ch, c.channels);
+          });
+        });
+      }
+
+      /* Fullscreen TV Player Overlay */
+      function openTvPlayer(channel, list) {
+        state.activeChannel = channel;
+        $("playerChName").textContent = channel.name;
+        $("playerChCat").textContent = channel.cat;
+        $("playerMonogram").textContent = channel.mono;
+        $("playerQualityBadge").textContent = state.quality;
+        $("playerTimeline").value = 100;
+        $("playerLiveOffset").textContent = "مباشر الآن";
+        $("tvPlayerOverlay").classList.add("open");
+
+        const drawer = $("playerDrawer");
+        drawer.innerHTML = list.map((ch) => `
+          <button type="button" class="drawer-ch-btn ${ch.id === channel.id ? "active" : ""}" data-sw-ch="${ch.id}">${ch.name}</button>
+        `).join("");
+        drawer.querySelectorAll(".drawer-ch-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = list.find((x) => x.id === btn.dataset.swCh);
+            if (next) {
+              openTvPlayer(next, list);
+              state.drawerOpen = false;
+              drawer.classList.remove("open");
+            }
+          });
+        });
+      }
+
+      $("playerCloseBtn").addEventListener("click", () => {
+        $("tvPlayerOverlay").classList.remove("open");
+        state.drawerOpen = false;
+        $("playerDrawer").classList.remove("open");
+      });
+
+      $("playerDrawerToggle").addEventListener("click", () => {
+        state.drawerOpen = !state.drawerOpen;
+        $("playerDrawer").classList.toggle("open", state.drawerOpen);
+      });
+
+      $("playerTimeline").addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        if (val >= 98) {
+          $("playerLiveOffset").textContent = "مباشر الآن";
+        } else {
+          const secsBehind = (100 - val) * 6;
+          const m = String(Math.floor(secsBehind / 60)).padStart(2, "0");
+          const s = String(secsBehind % 60).padStart(2, "0");
+          $("playerLiveOffset").textContent = `− ${m}:${s}`;
+        }
+      });
+
+      $("playerBackLiveBtn").addEventListener("click", () => {
+        $("playerTimeline").value = 100;
+        $("playerLiveOffset").textContent = "مباشر الآن";
+      });
+
+      $("playerRewindBtn").addEventListener("click", () => {
+        const next = Math.max(0, Number($("playerTimeline").value) - 2);
+        $("playerTimeline").value = next;
+        $("playerTimeline").dispatchEvent(new Event("input"));
+      });
+
+      /* Optional live check against public iptv-org M3U playlist */
+      $("syncIptvBtn").addEventListener("click", async () => {
+        const c = getCountry(state.countryCode);
+        const btn = $("syncIptvBtn");
+        btn.disabled = true;
+        btn.textContent = "جاري الفحص...";
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 7000);
+          const res = await fetch(`https://iptv-org.github.io/iptv/countries/${c.code}.m3u`, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("http");
+          const text = await res.text();
+          const count = (text.match(/#EXTINF:/g) || []).length;
+          state.liveCounts[c.code] = count;
+          $("iptvSyncNote").textContent = `آخر فحص مباشر لـ ${c.short}: ${count} بث متاح في iptv-org`;
+          updateTopbar();
+          showToast(`تم تحديث عدد قنوات ${c.short}: ${count} قناة`);
+        } catch (_) {
+          $("iptvSyncNote").textContent = "تعذر الاتصال بمصدر iptv-org حالياً — ما زالت القوائم المحفوظة تعمل";
+          showToast("تعذر الفحص المباشر، جرّب بعد قليل");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "فحص عدد القنوات الآن";
+        }
+      });
+
+      /* Podcasts View */
+      function renderPodcastView() {
+        const container = $("podContent");
+        $("podFilterShows").classList.toggle("active", state.podFilter === "shows");
+        $("podFilterSaved").classList.toggle("active", state.podFilter === "saved");
+        $("podBackBtn").style.display = state.openPodId ? "inline-flex" : "none";
+
+        if (state.podFilter === "saved") {
+          const saved = [];
+          PODCASTS.forEach((p) => {
+            p.episodes.forEach((ep) => {
+              if (ep.saved) saved.push({ pod: p, ep });
+            });
+          });
+          if (!saved.length) {
+            container.innerHTML = `<p style="text-align:center;color:var(--app-muted);padding:26px;">لا توجد حلقات محفوظة بعد — افتح أي برنامج واضغط تنزيل.</p>`;
+            return;
+          }
+          container.innerHTML = saved.map(({ pod, ep }) => `
+            <div class="ep-item">
+              <div style="min-width:0;">
+                <div style="font-weight:800;font-size:0.88em;">${ep.title}</div>
+                <div style="font-size:0.74em;color:var(--app-muted);">${pod.title} • ${ep.dur} • محفوظ بدون إنترنت</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="ep-dl-btn saved" data-play-ep="${pod.id}:${ep.id}">تشغيل</button>
+                <button type="button" class="ep-dl-btn" data-dl-ep="${pod.id}:${ep.id}">حذف</button>
+              </div>
+            </div>
+          `).join("");
+          bindEpisodeButtons();
+          return;
+        }
+
+        if (state.openPodId) {
+          const pod = PODCASTS.find((p) => p.id === state.openPodId);
+          if (!pod) return;
+          container.innerHTML = `
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px;border-radius:14px;background:var(--app-card);border:1px solid var(--app-line);">
+              <div class="pod-cover" style="width:62px;height:62px;flex-shrink:0;">${pod.short}</div>
+              <div>
+                <div style="font-weight:800;font-size:1.02em;">${pod.title}</div>
+                <div style="font-size:0.78em;color:#c9b58c;">${pod.author}</div>
+              </div>
+            </div>
+            ${pod.episodes.map((ep) => `
+              <div class="ep-item">
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:0.88em;">${ep.title}</div>
+                  <div style="font-size:0.74em;color:var(--app-muted);">${ep.dur}${ep.saved ? " • محفوظ" : ""}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="ep-dl-btn saved" data-play-ep="${pod.id}:${ep.id}">تشغيل</button>
+                  <button type="button" class="ep-dl-btn ${ep.saved ? "saved" : ""}" data-dl-ep="${pod.id}:${ep.id}">${ep.saved ? "محفوظ" : "تنزيل"}</button>
+                </div>
+              </div>
+            `).join("")}
+          `;
+          bindEpisodeButtons();
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="pod-grid">
+            ${PODCASTS.map((p) => `
+              <button type="button" class="pod-card" data-open-pod="${p.id}">
+                <div class="pod-cover">${p.short}</div>
+                <div>
+                  <p class="pod-title">${p.title}</p>
+                  <p class="pod-author">${p.author}</p>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        container.querySelectorAll("[data-open-pod]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.openPodId = btn.dataset.openPod;
+            renderPodcastView();
+          });
+        });
+      }
+
+      function bindEpisodeButtons() {
+        document.querySelectorAll("[data-play-ep]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [pid, eid] = btn.dataset.playEp.split(":");
+            const pod = PODCASTS.find((p) => p.id === pid);
+            const ep = pod && pod.episodes.find((e) => e.id === eid);
+            if (!ep) return;
+            startMiniAudio("podcast", ep.title, ep.saved ? `${pod.title} • محفوظ بدون إنترنت` : pod.title);
+          });
+        });
+        document.querySelectorAll("[data-dl-ep]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [pid, eid] = btn.dataset.dlEp.split(":");
+            const pod = PODCASTS.find((p) => p.id === pid);
+            const ep = pod && pod.episodes.find((e) => e.id === eid);
+            if (!ep) return;
+            if (ep.saved) {
+              ep.saved = false;
+              updateSavedStorageLabel();
+              renderPodcastView();
+              showToast("تم حذف النسخة المحفوظة");
+              return;
+            }
+            let pct = 15;
+            btn.disabled = true;
+            btn.textContent = `${pct}%`;
+            const iv = setInterval(() => {
+              pct += 25;
+              if (pct >= 100) {
+                clearInterval(iv);
+                ep.saved = true;
+                updateSavedStorageLabel();
+                renderPodcastView();
+                showToast("تم حفظ الحلقة للاستماع بدون إنترنت");
+              } else {
+                btn.textContent = `${pct}%`;
+              }
+            }, 130);
+          });
+        });
+      }
+
+      function updateSavedStorageLabel() {
+        let count = 0;
+        PODCASTS.forEach((p) => p.episodes.forEach((e) => { if (e.saved) count += 1; }));
+        $("setSavedMb").textContent = (count * 9.2).toFixed(1);
+      }
+
+      $("podFilterShows").addEventListener("click", () => {
+        state.podFilter = "shows";
+        state.openPodId = null;
+        renderPodcastView();
+      });
+      $("podFilterSaved").addEventListener("click", () => {
+        state.podFilter = "saved";
+        state.openPodId = null;
+        renderPodcastView();
+      });
+      $("podBackBtn").addEventListener("click", () => {
+        state.openPodId = null;
+        renderPodcastView();
+      });
+
+      /* Radio & FM View + 60fps Canvas Soundwave */
+      function renderRadioView() {
+        const c = getCountry(state.countryCode);
+        $("radioModeNet").classList.toggle("active", state.radioMode === "net");
+        $("radioModeFm").classList.toggle("active", state.radioMode === "fm");
+        $("radioNetPanel").style.display = state.radioMode === "net" ? "block" : "none";
+        $("radioFmPanel").style.display = state.radioMode === "fm" ? "block" : "none";
+
+        $("radioGrid").innerHTML = c.radios.map((r) => {
+          const isCurrent = state.audioActive && state.audioKind === "radio" && state.audioTitle === r.name;
+          return `
+            <div class="tv-card" data-play-radio="${r.id}" style="${isCurrent ? "border-color:#c9b58c;background:#113a2a;color:#fff;" : ""}">
+              <div class="ch-monogram" style="border-radius:12px;">إذ</div>
+              <div class="ch-meta">
+                <p class="ch-name">${r.name}</p>
+                <span style="font-size:0.74em;color:${isCurrent ? "#e4d7bc" : "var(--app-muted)"};">${r.tag}</span>
+              </div>
+              <span class="play-circle">${isCurrent && state.audioPlaying ? "❚❚" : "▶"}</span>
+            </div>
+          `;
+        }).join("");
+
+        document.querySelectorAll("[data-play-radio]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const st = c.radios.find((x) => x.id === el.dataset.playRadio);
+            if (!st) return;
+            $("activeRadioName").textContent = st.name;
+            $("activeRadioSub").textContent = `${c.short} • ${st.tag} • بث رقمي مباشر`;
+            startMiniAudio("radio", st.name, `بث مباشر • ${c.short}`);
+            renderRadioView();
+          });
+        });
+
+        // FM presets
+        $("fmFreqReadout").textContent = state.fmFreq.toFixed(1);
+        $("fmSlider").value = state.fmFreq.toFixed(1);
+        const match = c.fm.find((p) => Math.abs(p.f - state.fmFreq) < 0.08);
+        $("fmMatchLabel").textContent = match ? `المضبوط حالياً: ${match.n}` : `تردد يدوي: ${state.fmFreq.toFixed(1)} ميجاهرتز`;
+
+        $("fmPresetList").innerHTML = c.fm.map((p) => `
+          <button type="button" class="fm-preset-item ${Math.abs(p.f - state.fmFreq) < 0.08 ? "active" : ""}" data-fm-val="${p.f}">
+            <span>${p.n}</span>
+            <span class="fm-mhz-tag">${p.f.toFixed(1)}</span>
+          </button>
+        `).join("");
+
+        document.querySelectorAll("[data-fm-val]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.fmFreq = Number(btn.dataset.fmVal);
+            renderRadioView();
+          });
+        });
+      }
+
+      $("radioModeNet").addEventListener("click", () => { state.radioMode = "net"; renderRadioView(); });
+      $("radioModeFm").addEventListener("click", () => { state.radioMode = "fm"; renderRadioView(); });
+      $("fmSlider").addEventListener("input", (e) => {
+        state.fmFreq = Number(e.target.value);
+        renderRadioView();
+      });
+      $("fmStepDown").addEventListener("click", () => {
+        state.fmFreq = Math.max(87.5, Math.round((state.fmFreq - 0.1) * 10) / 10);
+        renderRadioView();
+      });
+      $("fmStepUp").addEventListener("click", () => {
+        state.fmFreq = Math.min(108.0, Math.round((state.fmFreq + 0.1) * 10) / 10);
+        renderRadioView();
+      });
+      $("fmSeekDown").addEventListener("click", () => {
+        const list = getCountry(state.countryCode).fm;
+        if (!list.length) return;
+        const prev = [...list].reverse().find((p) => p.f < state.fmFreq - 0.05) || list[list.length - 1];
+        state.fmFreq = prev.f;
+        renderRadioView();
+      });
+      $("fmSeekUp").addEventListener("click", () => {
+        const list = getCountry(state.countryCode).fm;
+        if (!list.length) return;
+        const next = list.find((p) => p.f > state.fmFreq + 0.05) || list[0];
+        state.fmFreq = next.f;
+        renderRadioView();
+      });
+
+      function startMiniAudio(kind, title, sub) {
+        state.audioActive = true;
+        state.audioPlaying = true;
+        state.audioKind = kind;
+        state.audioTitle = title;
+        state.audioSub = sub;
+        $("miniTitle").textContent = title;
+        $("miniSub").textContent = sub;
+        $("miniPlayBtn").textContent = "إيقاف";
+        $("miniSpeedBtn").style.display = kind === "podcast" ? "inline-flex" : "none";
+        $("miniSpeedBtn").textContent = SPEEDS[state.audioSpeedIdx].val;
+        $("appMiniPlayer").classList.add("show");
+        updateRadioPlayIcon();
+      }
+
+      function updateRadioPlayIcon() {
+        const playingRadio = state.audioActive && state.audioKind === "radio" && state.audioPlaying;
+        $("radioPlayIcon").innerHTML = playingRadio
+          ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"></path>'
+          : '<path d="M8 5v14l11-7z"></path>';
+      }
+
+      $("radioPlayToggle").addEventListener("click", () => {
+        const c = getCountry(state.countryCode);
+        if (!state.audioActive || state.audioKind !== "radio") {
+          const first = c.radios[0];
+          if (first) {
+            $("activeRadioName").textContent = first.name;
+            $("activeRadioSub").textContent = `${c.short} • ${first.tag} • بث رقمي مباشر`;
+            startMiniAudio("radio", first.name, `بث مباشر • ${c.short}`);
+          }
+        } else {
+          state.audioPlaying = !state.audioPlaying;
+          $("miniPlayBtn").textContent = state.audioPlaying ? "إيقاف" : "تشغيل";
+          updateRadioPlayIcon();
+        }
+        renderRadioView();
+      });
+
+      $("miniPlayBtn").addEventListener("click", () => {
+        state.audioPlaying = !state.audioPlaying;
+        $("miniPlayBtn").textContent = state.audioPlaying ? "إيقاف" : "تشغيل";
+        updateRadioPlayIcon();
+        if (state.appTab === "radio") renderRadioView();
+      });
+
+      $("miniCloseBtn").addEventListener("click", () => {
+        state.audioActive = false;
+        state.audioPlaying = false;
+        state.audioKind = "none";
+        $("appMiniPlayer").classList.remove("show");
+        updateRadioPlayIcon();
+        if (state.appTab === "radio") renderRadioView();
+      });
+
+      $("miniSpeedBtn").addEventListener("click", () => {
+        state.audioSpeedIdx = (state.audioSpeedIdx + 1) % SPEEDS.length;
+        $("miniSpeedBtn").textContent = SPEEDS[state.audioSpeedIdx].val;
+      });
+
+      /* 60fps Soundwave Equalizer Canvas */
+      const waveCanvas = $("waveCanvas");
+      const waveCtx = waveCanvas.getContext("2d");
+      let wavePhase = 0;
+      let waveEnergy = 0.16;
+      const barColors = ["#22a572", "#c9b58c", "#ffffff"];
+
+      function drawWave() {
+        const target = state.audioActive && state.audioPlaying && state.audioKind === "radio" ? 1 : 0.14;
+        waveEnergy += (target - waveEnergy) * 0.09;
+        wavePhase += 0.085;
+
+        const w = waveCanvas.width;
+        const h = waveCanvas.height;
+        waveCtx.clearRect(0, 0, w, h);
+        const count = 9;
+        const gap = w / (count * 2 - 1);
+        const cy = h / 2;
+
+        for (let i = 0; i < count; i++) {
+          const wave = Math.abs(Math.sin(wavePhase + i * 0.72));
+          const frac = (0.18 + wave * 0.82) * waveEnergy;
+          const bh = Math.max(h * 0.12, h * frac);
+          const x = i * gap * 2;
+          waveCtx.fillStyle = barColors[i % barColors.length];
+          waveCtx.beginPath();
+          if (waveCtx.roundRect) {
+            waveCtx.roundRect(x, cy - bh / 2, gap, bh, gap / 2);
+          } else {
+            waveCtx.rect(x, cy - bh / 2, gap, bh);
+          }
+          waveCtx.fill();
+        }
+        requestAnimationFrame(drawWave);
+      }
+      requestAnimationFrame(drawWave);
+
+      /* Settings Preview (8 widgets) */
+      document.querySelectorAll("[data-quality]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.quality = btn.dataset.quality;
+          document.querySelectorAll("[data-quality]").forEach((b) => b.classList.toggle("active", b === btn));
+          $("playerQualityBadge").textContent = state.quality;
+          showToast(`تم ضبط دقة الفيديو على ${state.quality}`);
+        });
+      });
+
+      $("appFontSlider").addEventListener("input", (e) => {
+        const pct = Number(e.target.value);
+        $("appFontPct").textContent = `${pct}%`;
+        $("masarApp").style.setProperty("--app-scale", String(pct / 100));
+      });
+
+      document.querySelectorAll("[data-app-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.appTheme;
+          state.appTheme = mode;
+          document.querySelectorAll("[data-app-theme]").forEach((b) => b.classList.toggle("active", b === btn));
+          const prefersLight = document.documentElement.getAttribute("data-theme") === "light";
+          const useLight = mode === "light" || (mode === "auto" && prefersLight);
+          $("masarApp").classList.toggle("app-light", useLight);
+        });
+      });
+
+      $("toggleAutoPlay").addEventListener("click", function () {
+        state.autoPlay = !state.autoPlay;
+        this.classList.toggle("on", state.autoPlay);
+      });
+
+      $("toggleKeepOn").addEventListener("click", function () {
+        state.keepOn = !state.keepOn;
+        this.classList.toggle("on", state.keepOn);
+      });
+
+      $("clearAppCacheBtn").addEventListener("click", () => {
+        state.cacheMb = 0;
+        $("setCacheMb").textContent = "0.0";
+        showToast("تم مسح الذاكرة المؤقتة مع بقاء البودكاست المحفوظ");
+      });
+
+      document.querySelectorAll("[data-buffer]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.bufferMode = btn.dataset.buffer;
+          document.querySelectorAll("[data-buffer]").forEach((b) => b.classList.toggle("active", b === btn));
+          $("bufferDesc").textContent =
+            state.bufferMode === "fast"
+              ? "أسرع بدء ممكن للبث على الإنترنت السريع"
+              : "تخزين مؤقت أكبر لثبات البث على بيانات الطرق السريعة";
+        });
+      });
+
+      const defSelect = $("defaultCountrySelect");
+      defSelect.innerHTML = COUNTRIES.map((c) => `<option value="${c.code}">${c.name}</option>`).join("");
+      defSelect.value = state.countryCode;
+      defSelect.addEventListener("change", () => {
+        state.countryCode = defSelect.value;
+        state.tvCat = "الكل";
+        renderCountryStrip();
+        renderTvView();
+        renderRadioView();
+        updateTopbar();
+        showToast(`البلد الافتراضي الآن: ${getCountry(state.countryCode).short}`);
+      });
+
+      /* ============================================================
+         7. Countries Coverage Grid (Search & Region Filter)
+         ============================================================ */
+      let regionFilter = "all";
+
+      function renderCountriesDirectory() {
+        const q = ($("countrySearchInput").value || "").trim().toLowerCase();
+        const items = COUNTRIES.filter((c) => {
+          const regionOk = regionFilter === "all" || c.region === regionFilter;
+          if (!regionOk) return false;
+          if (!q) return true;
+          const hay = [
+            c.name, c.short,
+            ...c.channels.map((x) => x.name),
+            ...c.radios.map((x) => x.name),
+            ...c.fm.map((x) => x.n)
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+
+        const grid = $("countriesGrid");
+        if (!items.length) {
+          grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;">ما لقينا نتيجة تطابق بحثك.</p>`;
+          return;
+        }
+        grid.innerHTML = items.map((c) => `
+          <article class="country-card">
+            <div class="country-card-head">
+              ${getLargeFlag(c.code)}
+              <div>
+                <h3>${c.name}</h3>
+                <span>${c.regionLabel}</span>
+              </div>
+            </div>
+            <div class="country-tags">
+              ${c.channels.slice(0, 5).map((ch) => `<span class="country-tag">${ch.name}</span>`).join("")}
+            </div>
+            <div class="country-fm-row">
+              ${c.fm.slice(0, 3).map((p) => `<span dir="ltr">${p.f.toFixed(1)} • ${p.n}</span>`).join(" &nbsp;|&nbsp; ")}
+            </div>
+          </article>
+        `).join("");
+      }
+
+      document.querySelectorAll("[data-region-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          regionFilter = btn.dataset.regionFilter;
+          document.querySelectorAll("[data-region-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderCountriesDirectory();
+        });
+      });
+      $("countrySearchInput").addEventListener("input", renderCountriesDirectory);
+
+      /* ============================================================
+         8. Interactive Installation Wizard
+         ============================================================ */
+      const wiz = { device: "car", ver: "mid", method: "usb" };
+
+      function renderWizard() {
+        const steps = [];
+        if (wiz.method === "usb") {
+          steps.push({
+            t: "حمّل ملف APK على جهازك أو الكمبيوتر",
+            d: "اضغط زر التحميل في أعلى الصفحة لحفظ ملف Masar-v1.0.1.apk ثم انسخه إلى فلاشة USB مهيأة بصيغة FAT32."
+          });
+          steps.push({
+            t: wiz.device === "car" ? "اوصل الفلاشة بمنفذ USB في شاشة السيارة" : "انقل الملف إلى ذاكرة الجوال",
+            d: wiz.device === "car"
+              ? "افتح تطبيق «مدير الملفات» أو File Manager الموجود في شاشة السيارة وتوجه إلى مجلد الفلاشة."
+              : "افتح تطبيق الملفات على الجوال وتوجه إلى مجلد التنزيلات أو وحدة التخزين الخارجية."
+          });
+        } else {
+          steps.push({
+            t: wiz.device === "car" ? "وصّل الشاشة بالواي فاي أو نقطة اتصال الجوال" : "افتح صفحة الإصدارات من متصفح الجوال",
+            d: "افتح رابط الإصدارات الرسمي على GitHub داخل المتصفح وحمّل ملف Masar-v1.0.1.apk مباشرة."
+          });
+          steps.push({
+            t: "افتح الملف بعد اكتمال التحميل",
+            d: "اضغط على إشعار اكتمال التنزيل أو ادخل مجلد التنزيلات في المتصفح."
+          });
+        }
+
+        if (wiz.ver === "old") {
+          steps.push({
+            t: "فعّل «مصادر غير معروفة»",
+            d: "في أندرويد 7–8 قد يطلب منك فتح: الإعدادات ← الأمان ← السماح بمصادر غير معروفة، ثم ارجع واضغط على الملف."
+          });
+        } else if (wiz.ver === "mid") {
+          steps.push({
+            t: "اسمح للمتصفح أو مدير الملفات بالتثبيت",
+            d: "في أندرويد 10–12 سيظهر لك خيار «الإعدادات ← السماح من هذا المصدر». فعّله مرة واحدة فقط."
+          });
+        } else {
+          steps.push({
+            t: "اسمح بالتثبيت وأذونات الإشعارات",
+            d: "في أندرويد 13–17 اسمح بالتثبيت من هذا المصدر، وعند تشغيل الراديو أو البودكاست وافق على الإشعارات لتظهر أزرار التحكم على شاشة القفل."
+          });
+        }
+
+        steps.push({
+          t: "ثبّت وافتح مسار",
+          d: wiz.device === "car"
+            ? "اضغط «تثبيت» ثم «فتح». يُنصح بتفعيل خيار «إبقاء الشاشة مضاءة» داخل إعدادات مسار إذا كنت تتابع البث المباشر."
+            : "اضغط «تثبيت» ثم «فتح». يبدأ التطبيق مباشرة بقنوات السعودية وتقدر تغيّر البلد الافتراضي من الإعدادات."
+        });
+
+        $("wizardSteps").innerHTML = steps.map((s, idx) => `
+          <li class="step-item">
+            <span class="step-num">${idx + 1}</span>
+            <div>
+              <h4>${s.t}</h4>
+              <p>${s.d}</p>
+            </div>
+          </li>
+        `).join("");
+
+        $("wizardNote").innerHTML = wiz.device === "car"
+          ? "<strong>ملاحظة لشاشات السيارات (FYT / Topway TS10–TS18 / MTCD):</strong> إذا كانت الشاشة لا تعرض رابط التردد في وضع موالف الموجات بسبب صلاحيات المصنّع، سيظهر لك زر مباشر يفتح تطبيق راديو السيارة الأصلي دون إغلاق مسار. كما يعمل زر «التشغيل التلقائي» لاستئناف آخر إذاعة بمجرد تشغيل السيارة وفتح التطبيق."
+          : "<strong>ملاحظة للجوالات والتابلت:</strong> يعمل مسار بحرية تامة في الوضع الرأسي والأفقي مع دعم تقسيم الشاشة وصورة داخل صورة في إصدارات أندرويد الحديثة.";
+      }
+
+      function bindWizGroup(id, key) {
+        const el = $(id);
+        el.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            wiz[key] = btn.dataset.val;
+            el.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+            renderWizard();
+          });
+        });
+      }
+      bindWizGroup("wizDevice", "device");
+      bindWizGroup("wizVer", "ver");
+      bindWizGroup("wizMethod", "method");
+
+      /* ============================================================
+         9. FAQ Accordion
+         ============================================================ */
+      $("faqList").innerHTML = FAQS.map((item, idx) => `
+        <div class="faq-item ${idx === 0 ? "open" : ""}">
+          <button type="button" class="faq-q">
+            <span>${item.q}</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-a">${item.a}</div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".faq-q").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.closest(".faq-item").classList.toggle("open");
+        });
+      });
+
+      /* Copy developer build command */
+      $("copyBuildCmdBtn").addEventListener("click", async () => {
+        const text = $("buildCmdPre").textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("تم نسخ أوامر البناء");
+        } catch (_) {
+          showToast("انسخ النص يدوياً من المربع");
+        }
+      });
+
+      /* ============================================================
+         10. Live GitHub Releases API Hydrator
+         ============================================================ */
+      async function hydrateLatestRelease() {
+        const statusEl = $("relStatusLine");
+        try {
+          const res = await fetch("https://api.github.com/repos/albrhe1466-dotcom/Masar/releases/latest", {
+            headers: { Accept: "application/vnd.github+json" }
+          });
+          if (!res.ok) throw new Error("not ready");
+          const data = await res.json();
+          const tag = data.tag_name || "v1.0.1";
+          const apk = (data.assets || []).find((a) => (a.name || "").toLowerCase().endsWith(".apk"));
+          const dlUrl = apk ? apk.browser_download_url : data.html_url;
+
+          $("headerVer").textContent = tag;
+          $("relVersion").textContent = tag;
+          $("heroDownloadBtn").href = dlUrl;
+          $("cardDownloadBtn").href = dlUrl;
+          $("headerDownloadBtn").href = dlUrl;
+          $("heroDownloadBtn").querySelector("span").textContent = `تحميل مسار ${tag} (APK)`;
+
+          if (apk && apk.size) {
+            $("relSize").textContent = `${(apk.size / (1024 * 1024)).toFixed(2)} م.ب`;
+          }
+          if (data.published_at) {
+            const d = new Date(data.published_at);
+            $("relDate").textContent = d.toLocaleDateString("ar-SA", {
+              year: "numeric",
+              month: "short",
+              day: "numeric"
+            });
+          }
+          statusEl.innerHTML = `<span class="status-dot"></span><span>متاح مباشرة من GitHub Releases (${apk ? apk.name : tag})</span>`;
+        } catch (_) {
+          statusEl.innerHTML = `<span class="status-dot" style="background:#c9b58c;"></span><span>الإصدار 1.0.1 جاهز — اضغط الزر لفتح صفحة التنزيل</span>`;
+        }
+      }
+
+      /* ============================================================
+         11. Scroll Reveal & Nav Active Highlight
+         ============================================================ */
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+        const sections = document.querySelectorAll("main section[id]");
+        const navObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              document.querySelectorAll(".nav-links a").forEach((a) => {
+                a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+              });
+            }
+          });
+        }, { rootMargin: "-35% 0px -55% 0px" });
+        sections.forEach((s) => navObserver.observe(s));
+      } else {
+        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("visible"));
+      }
+
+      /* Init everything */
+      renderCountryStrip();
+      renderTvView();
+      renderRadioView();
+      renderPodcastView();
+      updateSavedStorageLabel();
+      renderCountriesDirectory();
+      renderWizard();
+      updateTopbar();
+      hydrateLatestRelease();
+    })();
+  </script>
+</body>
+</html>
