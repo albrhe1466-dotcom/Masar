@@ -95,7 +95,12 @@ fun MasarApp(container: MasarContainer) {
         )
     }
     val podcastViewModel = remember {
-        PodcastViewModel(container.podcastRepository, container.podcastDownloader, container.audioController)
+        PodcastViewModel(
+            container.podcastRepository,
+            container.podcastDownloader,
+            container.audioController,
+            SupportedCountries.SAUDI_ARABIA.code
+        )
     }
     val settingsViewModel = remember {
         SettingsViewModel(container.preferences, container.podcastDownloader, container.updateChecker)
@@ -107,6 +112,7 @@ fun MasarApp(container: MasarContainer) {
         val defaultCountry = SupportedCountries.fromCode(initialSettings.defaultCountryCode)
         tvViewModel.selectCountry(defaultCountry)
         radioViewModel.selectCountry(defaultCountry)
+        podcastViewModel.selectCountry(defaultCountry)
 
         // Pre-fetch default country and background-warm remaining countries
         launch { container.liveTvRepository.prefetchCountries(defaultCountry.code) }
@@ -177,6 +183,7 @@ fun MasarApp(container: MasarContainer) {
                                 MasarTab.PODCASTS -> PodcastScreen(
                                     uiState = podcastState,
                                     downloadProgress = downloadProgress,
+                                    onCountrySelected = podcastViewModel::selectCountry,
                                     onFilterSelected = podcastViewModel::setFilter,
                                     onShowClicked = podcastViewModel::openShow,
                                     onCloseShow = podcastViewModel::closeShow,
@@ -236,6 +243,7 @@ fun MasarApp(container: MasarContainer) {
                                             val c = SupportedCountries.fromCode(code)
                                             tvViewModel.selectCountry(c)
                                             radioViewModel.selectCountry(c)
+                                            podcastViewModel.selectCountry(c)
                                         },
                                         onCheckUpdates = settingsViewModel::checkForUpdates
                                     )

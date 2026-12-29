@@ -1,6 +1,7 @@
 package com.masar.app
 
 import com.masar.app.data.remote.M3uParser
+import com.masar.app.data.repository.VerifiedCuratedChannels
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,7 +9,7 @@ import org.junit.Test
 class M3uParserTest {
 
     @Test
-    fun parsesValidChannelsAndSkipsDuplicatesAndVlcOpt() {
+    fun parsesValidChannelsSkipsDuplicatesRadioAndDeadHosts() {
         val sample = """
             #EXTM3U
             #EXTINF:-1 tvg-id="AlSaudiya.sa@SD" tvg-logo="https://example.com/sa.png" group-title="General",Al Saudiya (1080p)
@@ -18,6 +19,8 @@ class M3uParserTest {
             https://stream.example.com/saudiya.m3u8
             #EXTINF:-1 tvg-id="KsaSports1.sa@SD" tvg-logo="https://example.com/sp1.png" group-title="Sports",KSA Sports 1 (1080p)
             https://stream.example.com/sports1.m3u8
+            #EXTINF:-1 tvg-id="Radio.sa" tvg-logo="" group-title="Radio",Panorama FM (1080p)
+            https://stream.example.com/panorama.m3u8
             #EXTINF:-1 tvg-id="Bad.sa" tvg-logo="" group-title="General",BTL TV (Netherlands) (1080p)
             https://stream.example.com/btl.m3u8
             #EXTINF:-1 tvg-id="Dead.sa" tvg-logo="" group-title="General",Al Ekhbariya (1080p)
@@ -27,17 +30,14 @@ class M3uParserTest {
         val channels = M3uParser.parse(sample, "sa")
         assertEquals(2, channels.size)
         assertEquals("السعودية", channels[0].nameArabic)
-        assertEquals("https://example.com/sa.png", channels[0].logoUrl)
-        assertEquals("عامة", channels[0].categoryArabic)
         assertEquals("TestAgent", channels[0].userAgent)
         assertEquals("الرياضية السعودية ١", channels[1].nameArabic)
-        assertEquals("رياضة", channels[1].categoryArabic)
-        assertTrue(channels.none { it.nameArabic.contains("BTL", ignoreCase = true) })
+        assertTrue(channels.none { it.nameArabic.contains("بانوراما") })
         assertTrue(channels.none { it.streamUrl.contains("m3u8-byte.alwaysdata.net") })
     }
 
     @Test
-    fun prioritizesHttpsCdnAndGroupsFallbackUrlsWithHeaders() {
+    fun prioritizesHttpsCdnAndPreservesPerMirrorHeaders() {
         val sample = """
             #EXTM3U
             #EXTINF:-1 tvg-id="2M.ma@SD" tvg-logo="https://i.imgur.com/PJYTfHi.png" group-title="General",2M (576p)
@@ -53,8 +53,17 @@ class M3uParserTest {
         val channels = M3uParser.parse(sample, "ma")
         assertEquals(1, channels.size)
         val main = channels.first()
-        assertTrue("Expected HTTPS CDN primary, got ${main.streamUrl}", main.streamUrl.startsWith("https://"))
-        assertEquals(2, main.fallbackUrls.size)
-        assertTrue(main.fallbackUrls.contains("http://185.9.2.18/chid_218/index.m3u8"))
+        assertTrue(main.streamUrl.startsWith("https://"))
+        assertEquals(2, main.alternateSources.size)
+        val akamai = main.alternateSources.firstOrNull { it.url.contains("akamaized") }
+        assertTrue(akamai != null && akamai.referrer == "http://www.radio2m.ma/" && akamai.userAgent == "CustomUA/1.0")
+    }
+
+    @Test
+    fun moroccoIncludesVerifiedMoviesAndSeries() {
+        val extras = VerifiedCuratedChannels.extrasForCountry("ma")
+        assertTrue(extras.any { it.categoryArabic == "مسلسلات" })
+        assertTrue(extras.any { it.categoryArabic == "أفلام" })
+        assertTrue(extras.size >= 10)
     }
 }

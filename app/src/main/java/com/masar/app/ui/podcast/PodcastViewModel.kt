@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.masar.app.data.repository.PodcastDownloader
 import com.masar.app.data.repository.PodcastRepository
+import com.masar.app.domain.model.Country
 import com.masar.app.domain.model.PodcastEpisode
 import com.masar.app.domain.model.PodcastShow
+import com.masar.app.domain.model.SupportedCountries
 import com.masar.app.player.AudioPlaybackController
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -23,6 +25,7 @@ enum class PodcastTabFilter(val labelArabic: String) {
 }
 
 data class PodcastUiState(
+    val selectedCountry: Country = SupportedCountries.SAUDI_ARABIA,
     val filter: PodcastTabFilter = PodcastTabFilter.SHOWS,
     val shows: List<PodcastShow> = emptyList(),
     val selectedShow: PodcastShow? = null,
@@ -41,11 +44,15 @@ data class PodcastUiState(
 class PodcastViewModel(
     private val repository: PodcastRepository,
     private val downloader: PodcastDownloader,
-    private val audioController: AudioPlaybackController
+    private val audioController: AudioPlaybackController,
+    initialCountryCode: String = SupportedCountries.SAUDI_ARABIA.code
 ) : ViewModel() {
 
+    private val _countryCode = MutableStateFlow(SupportedCountries.fromCode(initialCountryCode).code)
     private val _selectedFeedUrl = MutableStateFlow<String?>(null)
-    private val _uiState = MutableStateFlow(PodcastUiState())
+    private val _uiState = MutableStateFlow(
+        PodcastUiState(selectedCountry = SupportedCountries.fromCode(initialCountryCode))
+    )
     val uiState: StateFlow<PodcastUiState> = _uiState.asStateFlow()
     val downloadProgress: StateFlow<Map<String, Float>> = downloader.downloadProgress
 
@@ -54,7 +61,9 @@ class PodcastViewModel(
     init {
         viewModelScope.launch {
             repository.ensureSeeded()
-            repository.observeShows().collect { shows ->
+            _countryCode.flatMapLatest { code ->
+                repository.observeShowsByCountry(code)
+            }.collect { shows ->
                 _uiState.update { it.copy(shows = shows) }
             }
         }
@@ -78,6 +87,22 @@ class PodcastViewModel(
         }
     }
 
+    fun selectCountry(country: Country) {
+        if (_countryCode.value == country.code && _uiState.value.selectedShow == null) return
+        _countryCode.value = country.code
+        _selectedFeedUrl.value = null
+        _uiState.update {
+            it.copy(
+                selectedCountry = country,
+                selectedShow = null,
+                episodes = emptyList(),
+                searchQuery = "",
+                searchResults = emptyList(),
+                errorArabic = null
+            )
+        }
+    }
+
     fun setFilter(filter: PodcastTabFilter) {
         _uiState.update { it.copy(filter = filter, selectedShow = null) }
         _selectedFeedUrl.value = null
@@ -93,13 +118,17 @@ class PodcastViewModel(
             )
         }
         viewModelScope.launch {
-            val result = repository.refreshShowEpisodes(show.feedUrl, isCustom = show.isCustom)
+            val result = repository.refreshShowEpisodes(
+                feedUrl = show.feedUrl,
+                countryCode = _countryCode.value,
+                isCustom = show.isCustom
+            )
             result.onFailure {
                 if (_uiState.value.episodes.isEmpty()) {
                     _uiState.update {
                         it.copy(
                             isLoadingEpisodes = false,
-                            errorArabic = "تعذر تحميل حلقات هذا البرنامج حالياً، تأكد من الاتصال بالإنترنت"
+                            errorArabic = "لا يوجد اتصال بالإنترنت"
                         )
                     }
                 }
@@ -126,14 +155,14 @@ class PodcastViewModel(
         if (q.isEmpty()) return
         viewModelScope.launch {
             _uiState.update { it.copy(isSearching = true, errorArabic = null) }
-            val result = repository.searchArabicPodcasts(q)
+            val result = repository.searchArabicPodcasts(q, _countryCode.value)
             result.onSuccess { list ->
                 _uiState.update { it.copy(searchResults = list, isSearching = false) }
             }.onFailure {
                 _uiState.update {
                     it.copy(
                         isSearching = false,
-                        errorArabic = "تعذر البحث حالياً، تأكد من الاتصال بالإنترنت"
+                        errorArabic = "لا يوجد اتصال بالإنترنت"
                     )
                 }
             }
@@ -142,9 +171,10 @@ class PodcastViewModel(
 
     fun subscribeAndOpen(show: PodcastShow) {
         viewModelScope.launch {
-            repository.subscribeShow(show)
+            val withCountry = show.copy(countryCode = _countryCode.value)
+            repository.subscribeShow(withCountry)
             _uiState.update { it.copy(searchQuery = "", searchResults = emptyList()) }
-            openShow(show)
+            openShow(withCountry)
         }
     }
 
@@ -155,22 +185,24 @@ class PodcastViewModel(
     fun addCustomFeed(url: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(rssMessageArabic = "جاري جلب البرنامج...") }
-            val result = repository.addCustomRssFeed(url)
+            val result = repository.addCustomRssFeed(url, _countryCode.value)
             result.onSuccess { show ->
                 _uiState.update { it.copy(showAddRssDialog = false, rssMessageArabic = null) }
                 openShow(show)
             }.onFailure {
                 _uiState.update {
-                    it.copy(rssMessageArabic = "تعذر قراءة الرابط، تأكد أنه رابط تغذية بودكاست صالح")
+                    it.copy(rssMessageArabic = "لا يوجد اتصال بالإنترنت أو الرابط غير صالح")
                 }
             }
         }
     }
 
+    /** Instant streaming over Wi-Fi / mobile data — no download required! */
     fun playEpisode(episode: PodcastEpisode) {
         audioController.playPodcastEpisode(episode)
     }
 
+    /** Optional download for offline road listening */
     fun toggleDownload(episode: PodcastEpisode) {
         if (episode.isDownloaded) {
             viewModelScope.launch { downloader.deleteDownload(episode) }

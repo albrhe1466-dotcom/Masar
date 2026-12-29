@@ -1,6 +1,7 @@
 package com.masar.app.data.remote
 
 import com.masar.app.domain.ArabicMediaNormalizer
+import com.masar.app.domain.model.StreamSource
 import com.masar.app.domain.model.TvChannel
 import java.security.MessageDigest
 
@@ -10,7 +11,27 @@ object M3uParser {
     private val rawIpHttpRegex = Regex("""^http://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?/""", RegexOption.IGNORE_CASE)
 
     private val deadHosts = listOf(
-        "m3u8-byte.alwaysdata.net"
+        "m3u8-byte.alwaysdata.net",
+        "livesstream.work.gd"
+    )
+
+    private val audioOnlyRadioPatterns = listOf(
+        "al riyadh radio",
+        "alkhuzama radio",
+        "jeddah radio",
+        "nidae alislam radio",
+        "panorama fm",
+        "rotana fm",
+        "saudia radio",
+        "mbc loud",
+        "mbc mood",
+        "pulse95 radio",
+        "sharjah radio",
+        "watar radio",
+        "el radio 9090 fm",
+        "mosaique fm",
+        "asharq radio",
+        "holy quran radio"
     )
 
     private val reliableCdnHosts = listOf(
@@ -26,7 +47,8 @@ object M3uParser {
         "hibridcdn.net",
         "infomaniak.com",
         "cdnsun.net",
-        "creacast.com"
+        "creacast.com",
+        "amagi.tv"
     )
 
     private data class ParsedCandidate(
@@ -93,6 +115,7 @@ object M3uParser {
                 if (attrs == null) continue
                 if (!seenUrls.add(line)) continue
                 if (ArabicMediaNormalizer.shouldExcludeChannel(rawTitle)) continue
+                if (isAudioOnlyRadio(rawTitle)) continue
                 if (isDeadHost(line)) continue
 
                 val tvgId = attrs["tvg-id"].orEmpty()
@@ -123,47 +146,45 @@ object M3uParser {
             }
         }
 
-        // Group same-channel alternates so the fastest HTTPS CDN is always primary
-        // and dead/raw-IP alternates serve as silent fallbacks.
+        // Group same-channel alternates keeping exact per-mirror headers
         val grouped = LinkedHashMap<String, MutableList<ParsedCandidate>>()
         for (c in candidates) {
             val key = baseChannelGroupKey(c.channel.nameArabic)
             grouped.getOrPut(key) { ArrayList() }.add(c)
         }
 
-        val result = ArrayList<TvChannel>()
         val scoredPrimaries = ArrayList<ParsedCandidate>()
         for ((_, group) in grouped) {
             val sorted = group.sortedByDescending { it.score }
             val primary = sorted.first()
-            val fallbacks = sorted.drop(1)
-                .map { it.channel.streamUrl }
-                .filter { it != primary.channel.streamUrl }
-                .distinct()
+            val alternates = sorted.drop(1)
+                .map { StreamSource(it.channel.streamUrl, it.channel.userAgent, it.channel.referrer) }
+                .filter { it.url != primary.channel.streamUrl }
+                .distinctBy { it.url }
             val bestLogo = primary.channel.logoUrl.ifBlank {
                 sorted.firstOrNull { it.channel.logoUrl.isNotBlank() }?.channel?.logoUrl.orEmpty()
             }
             val merged = primary.channel.copy(
                 logoUrl = bestLogo,
-                fallbackUrls = fallbacks
+                alternateSources = alternates
             )
             scoredPrimaries.add(ParsedCandidate(merged, primary.score))
         }
 
-        // Keep reliable HTTPS CDN streams at the top so the hero card & first taps load instantly
-        for (item in scoredPrimaries.sortedByDescending { it.score }) {
-            result.add(item.channel)
-        }
-        return result
+        return scoredPrimaries.sortedByDescending { it.score }.map { it.channel }
     }
 
     private fun baseChannelGroupKey(normalizedName: String): String {
         val compact = normalizedName.replace(" ", "")
         return when {
             compact.startsWith("دوزيم") -> "2m_group"
-            compact.startsWith("ميدي١تيفي") -> normalizedName
             else -> normalizedName
         }
+    }
+
+    private fun isAudioOnlyRadio(rawTitle: String): Boolean {
+        val lower = rawTitle.lowercase()
+        return audioOnlyRadioPatterns.any { lower.contains(it) }
     }
 
     private fun isDeadHost(url: String): Boolean {

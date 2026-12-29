@@ -134,7 +134,7 @@ class RadioViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorArabic = "تعذر تحميل الإذاعات حالياً، تأكد من الاتصال بالإنترنت"
+                            errorArabic = "لا يوجد اتصال بالإنترنت"
                         )
                     }
                 }
@@ -143,7 +143,7 @@ class RadioViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorArabic = if (list.isEmpty()) "لا توجد إذاعات متاحة لهذا البلد حالياً" else null
+                            errorArabic = null
                         )
                     }
                 }

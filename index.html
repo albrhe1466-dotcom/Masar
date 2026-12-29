@@ -6,7 +6,7 @@
   <title>مسار — بث مباشر، راديو وبودكاست عربي للجوال وشاشات السيارة</title>
   <meta name="description" content="تطبيق أندرويد مفتوح المصدر وخفيف للبث التلفزيوني المباشر والراديو والبودكاست العربي، يعمل على الهواتف وشاشات السيارات 11 و12 بوصة من أندرويد 7.0 إلى أندرويد 17." />
   <meta name="theme-color" content="#0D563B" />
-  <meta property="og:title" content="مسار — الإصدار 1.0.2" />
+  <meta property="og:title" content="مسار — الإصدار 1.0.3" />
   <meta property="og:description" content="تطبيق أندرويد مستقل بصيغة APK للبث المباشر والراديو والبودكاست العربي على الجوال وشاشات السيارة بدون إعلانات." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://albrhe1466-dotcom.github.io/Masar/" />
@@ -2074,7 +2074,7 @@
           <path d="M64 34L77 32L74 45L70 39.5Z" fill="#0D563B" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
         </svg>
         <span>مسار</span>
-        <span class="brand-ver" id="headerVer">v1.0.2</span>
+        <span class="brand-ver" id="headerVer">v1.0.3</span>
       </a>
 
       <nav class="nav-links" aria-label="التنقل الرئيسي">
@@ -2146,7 +2146,7 @@
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
               </svg>
-              <span>تحميل مسار v1.0.2 (APK)</span>
+              <span>تحميل مسار v1.0.3 (APK)</span>
             </a>
             <a class="btn btn-secondary" href="#preview">جرّب الواجهة التفاعلية</a>
             <a class="btn btn-secondary" href="https://github.com/albrhe1466-dotcom/Masar" target="_blank" rel="noopener">الكود على GitHub</a>
@@ -2190,7 +2190,7 @@
           <div class="release-meta">
             <div class="meta-cell">
               <span class="meta-label">رقم الإصدار</span>
-              <span class="meta-value ltr" id="relVersion">v1.0.2</span>
+              <span class="meta-value ltr" id="relVersion">v1.0.3</span>
             </div>
             <div class="meta-cell">
               <span class="meta-label">حجم الملف</span>
@@ -2424,7 +2424,7 @@
                       <select id="defaultCountrySelect" style="width:100%;height:36px;border-radius:9px;border:1px solid var(--app-line);background:var(--app-bg);color:var(--app-text);padding:0 10px;font-weight:700;"></select>
                     </div>
                   </div>
-                  <p style="text-align:center;color:var(--app-muted);font-size:0.78em;margin:14px 0 2px;font-weight:700;">الإصدار 1.0.2</p>
+                  <p style="text-align:center;color:var(--app-muted);font-size:0.78em;margin:14px 0 2px;font-weight:700;">الإصدار 1.0.3</p>
                 </div>
               </div>
 
@@ -2643,10 +2643,10 @@
 
         <div class="specs-layout">
           <div class="panel reveal">
-            <h3>بطاقة البناء (v1.0.2)</h3>
+            <h3>بطاقة البناء (v1.0.3)</h3>
             <table class="spec-table">
               <tr><th>معرّف الحزمة</th><td><span class="code-inline">com.masar.app</span></td></tr>
-              <tr><th>رقم الإصدار</th><td><span class="code-inline">1.0.2 (versionCode 3)</span></td></tr>
+              <tr><th>رقم الإصدار</th><td><span class="code-inline">1.0.3 (versionCode 4)</span></td></tr>
               <tr><th>نطاق الأندرويد</th><td><span class="code-inline">minSdk 24 • targetSdk 37 • compileSdk 37</span></td></tr>
               <tr><th>محرك الفيديو والصوت</th><td>Media3 ExoPlayer 1.11.2 (HLS / Icecast / MP3)</td></tr>
               <tr><th>الواجهة والخط</th><td>Jetpack Compose + Material 3 + Cairo (محلي)</td></tr>
@@ -2723,7 +2723,7 @@ cd Masar
           <path d="M64 34L77 32L74 45L70 39.5Z" fill="#0D563B" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"></path>
         </svg>
         <div>
-          <strong style="color:var(--text);">مسار — الإصدار 1.0.2</strong>
+          <strong style="color:var(--text);">مسار — الإصدار 1.0.3</strong>
           <div style="font-size:0.82rem;">تطبيق أندرويد مفتوح المصدر للبث المباشر والراديو والبودكاست العربي</div>
         </div>
       </div>
@@ -4063,7 +4063,7 @@ cd Masar
           });
           if (!res.ok) throw new Error("not ready");
           const data = await res.json();
-          const tag = data.tag_name || "v1.0.2";
+          const tag = data.tag_name || "v1.0.3";
           const apk = (data.assets || []).find((a) => (a.name || "").toLowerCase().endsWith(".apk"));
           const dlUrl = apk ? apk.browser_download_url : data.html_url;
 

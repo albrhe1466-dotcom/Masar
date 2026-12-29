@@ -64,6 +64,9 @@ interface MasarDao {
     @Query("SELECT * FROM podcast_shows ORDER BY isCustom DESC, rowid ASC")
     fun observePodcastShows(): Flow<List<PodcastShowEntity>>
 
+    @Query("SELECT * FROM podcast_shows WHERE countryCode = :countryCode ORDER BY isCustom DESC, rowid ASC")
+    fun observePodcastShowsByCountry(countryCode: String): Flow<List<PodcastShowEntity>>
+
     @Query("SELECT COUNT(*) FROM podcast_shows")
     suspend fun getPodcastShowCount(): Int
 

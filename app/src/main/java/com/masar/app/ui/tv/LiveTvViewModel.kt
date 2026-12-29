@@ -101,7 +101,7 @@ class LiveTvViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorArabic = "تعذر تحميل قنوات هذا البلد حالياً، تأكد من الاتصال بالإنترنت وأعد المحاولة"
+                            errorArabic = "لا يوجد اتصال بالإنترنت"
                         )
                     }
                 }
@@ -110,7 +110,7 @@ class LiveTvViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorArabic = if (list.isEmpty()) "لا توجد قنوات متاحة لهذا البلد حالياً" else null
+                            errorArabic = null
                         )
                     }
                 }

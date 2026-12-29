@@ -7,6 +7,7 @@ import com.masar.app.data.remote.GithubReleaseService
 import com.masar.app.data.remote.IptvService
 import com.masar.app.data.remote.ItunesPodcastService
 import com.masar.app.data.remote.RadioBrowserService
+import com.masar.app.data.remote.StreamHealthChecker
 import com.masar.app.data.repository.LiveTvRepository
 import com.masar.app.data.repository.PodcastDownloader
 import com.masar.app.data.repository.PodcastRepository
@@ -81,7 +82,8 @@ class MasarContainer(context: Context) {
     private val itunesService = itunesRetrofit.create(ItunesPodcastService::class.java)
     private val githubService = githubRetrofit.create(GithubReleaseService::class.java)
 
-    val liveTvRepository = LiveTvRepository(dao, iptvService)
+    val streamHealthChecker = StreamHealthChecker(streamOkHttpClient)
+    val liveTvRepository = LiveTvRepository(appContext, dao, iptvService, streamHealthChecker)
     val radioRepository = RadioRepository(dao, radioService)
     val podcastRepository = PodcastRepository(dao, iptvService, itunesService)
     val podcastDownloader = PodcastDownloader(appContext, apiOkHttpClient, dao)

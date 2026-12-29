@@ -1,5 +1,11 @@
 package com.masar.app.domain.model
 
+data class StreamSource(
+    val url: String,
+    val userAgent: String = "",
+    val referrer: String = ""
+)
+
 data class TvChannel(
     val id: String,
     val countryCode: String,
@@ -8,7 +14,7 @@ data class TvChannel(
     val logoUrl: String,
     val categoryArabic: String,
     val qualityTag: String = "",
-    val fallbackUrls: List<String> = emptyList(),
+    val alternateSources: List<StreamSource> = emptyList(),
     val userAgent: String = "",
     val referrer: String = ""
 )
@@ -29,6 +35,7 @@ data class PodcastShow(
     val author: String,
     val description: String,
     val artworkUrl: String,
+    val countryCode: String = "sa",
     val isCustom: Boolean = false
 )
 

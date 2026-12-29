@@ -5,6 +5,7 @@ import androidx.room.PrimaryKey
 import com.masar.app.domain.model.PodcastEpisode
 import com.masar.app.domain.model.PodcastShow
 import com.masar.app.domain.model.RadioStation
+import com.masar.app.domain.model.StreamSource
 import com.masar.app.domain.model.TvChannel
 
 @Entity(tableName = "tv_channels")
@@ -16,7 +17,7 @@ data class TvChannelEntity(
     val logoUrl: String,
     val categoryArabic: String,
     val qualityTag: String,
-    val fallbackUrlsSerialized: String = "",
+    val alternateSourcesSerialized: String = "",
     val userAgent: String = "",
     val referrer: String = "",
     val sortOrder: Int,
@@ -30,13 +31,33 @@ data class TvChannelEntity(
         logoUrl = logoUrl,
         categoryArabic = categoryArabic,
         qualityTag = qualityTag,
-        fallbackUrls = fallbackUrlsSerialized
-            .split("\n")
-            .map { it.trim() }
-            .filter { it.startsWith("http") },
+        alternateSources = decodeStreamSources(alternateSourcesSerialized),
         userAgent = userAgent,
         referrer = referrer
     )
+
+    companion object {
+        fun encodeStreamSources(sources: List<StreamSource>): String =
+            sources.joinToString("\n") { s ->
+                "${s.url}\t${s.userAgent.replace("\t", " ").replace("\n", " ")}\t${s.referrer.replace("\t", " ").replace("\n", " ")}"
+            }
+
+        fun decodeStreamSources(raw: String): List<StreamSource> {
+            if (raw.isBlank()) return emptyList()
+            return raw.lineSequence()
+                .mapNotNull { line ->
+                    val parts = line.split("\t")
+                    val url = parts.getOrNull(0)?.trim().orEmpty()
+                    if (!url.startsWith("http")) return@mapNotNull null
+                    StreamSource(
+                        url = url,
+                        userAgent = parts.getOrNull(1)?.trim().orEmpty(),
+                        referrer = parts.getOrNull(2)?.trim().orEmpty()
+                    )
+                }
+                .toList()
+        }
+    }
 }
 
 @Entity(tableName = "radio_stations")
@@ -69,6 +90,7 @@ data class PodcastShowEntity(
     val author: String,
     val description: String,
     val artworkUrl: String,
+    val countryCode: String = "sa",
     val isCustom: Boolean,
     val updatedAtMillis: Long
 ) {
@@ -78,6 +100,7 @@ data class PodcastShowEntity(
         author = author,
         description = description,
         artworkUrl = artworkUrl,
+        countryCode = countryCode,
         isCustom = isCustom
     )
 }

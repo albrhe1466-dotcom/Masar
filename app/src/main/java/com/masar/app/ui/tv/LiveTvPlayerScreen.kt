@@ -2,7 +2,9 @@ package com.masar.app.ui.tv
 
 import android.app.Activity
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
@@ -42,14 +44,13 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Replay10
-import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -60,6 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,7 +77,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
-import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -83,6 +84,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.masar.app.R
 import com.masar.app.domain.model.BufferProfile
+import com.masar.app.domain.model.StreamSource
 import com.masar.app.domain.model.TvChannel
 import com.masar.app.domain.model.VideoQuality
 import com.masar.app.player.PlayerConfigFactory
@@ -90,6 +92,7 @@ import com.masar.app.ui.components.LiveBadge
 import com.masar.app.ui.components.MediaLogoImage
 import com.masar.app.ui.components.pressScaleClickable
 import com.masar.app.ui.theme.MasarColors
+import com.masar.app.util.NetworkMonitor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import okhttp3.OkHttpClient
@@ -111,18 +114,20 @@ fun LiveTvPlayerScreen(
     var showControls by remember { mutableStateOf(true) }
     var showDrawer by remember { mutableStateOf(false) }
 
-    val candidateUrls = remember(currentChannel.id) {
-        (listOf(currentChannel.streamUrl) + currentChannel.fallbackUrls).distinct()
+    val candidateSources = remember(currentChannel.id) {
+        (listOf(StreamSource(currentChannel.streamUrl, currentChannel.userAgent, currentChannel.referrer)) +
+            currentChannel.alternateSources).distinctBy { it.url }
     }
     var candidateIndex by remember(currentChannel.id) { mutableIntStateOf(0) }
     var retryNonce by remember { mutableIntStateOf(0) }
+    val visitedIds = remember { mutableStateListOf<String>() }
 
     var hasRenderedFirstFrame by remember { mutableStateOf(false) }
     var isBuffering by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(false) }
     var isPausedByUser by remember { mutableStateOf(false) }
-    var statusHintArabic by remember { mutableStateOf("جاري الاتصال بالبث المباشر...") }
-    var errorArabic by remember { mutableStateOf<String?>(null) }
+    var isOffline by remember { mutableStateOf(!NetworkMonitor.isOnline(context)) }
+    var switchNoticeArabic by remember { mutableStateOf<String?>(null) }
 
     var durationMs by remember { mutableLongStateOf(0L) }
     var positionMs by remember { mutableLongStateOf(0L) }
@@ -131,10 +136,12 @@ fun LiveTvPlayerScreen(
     var isSeekable by remember { mutableStateOf(false) }
 
     val trackSelector = remember { PlayerConfigFactory.buildTrackSelector(context, videoQuality) }
+    val bandwidthMeter = remember { PlayerConfigFactory.buildBandwidthMeter(context) }
 
     val exoPlayer = remember(bufferProfile) {
         ExoPlayer.Builder(context, PlayerConfigFactory.buildRenderersFactory(context))
             .setTrackSelector(trackSelector)
+            .setBandwidthMeter(bandwidthMeter)
             .setLoadControl(PlayerConfigFactory.buildLoadControl(bufferProfile))
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -145,6 +152,20 @@ fun LiveTvPlayerScreen(
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+    }
+
+    // Observe real-time connectivity so offline state is strictly accurate
+    LaunchedEffect(Unit) {
+        NetworkMonitor.observeOnline(context).collect { online ->
+            val wasOffline = isOffline
+            isOffline = !online
+            if (online && wasOffline) {
+                candidateIndex = 0
+                retryNonce += 1
+            } else if (!online) {
+                exoPlayer.pause()
+            }
+        }
     }
 
     LaunchedEffect(videoQuality) {
@@ -162,18 +183,45 @@ fun LiveTvPlayerScreen(
         }
     }
 
-    fun tryNextMirrorOrFail(failMessage: String) {
-        if (candidateIndex + 1 < candidateUrls.size) {
-            statusHintArabic = "جاري تجربة مصدر بديل سريع..."
+    // Auto-clear subtle switch notice pill
+    LaunchedEffect(switchNoticeArabic) {
+        if (switchNoticeArabic != null) {
+            delay(2_600L)
+            switchNoticeArabic = null
+        }
+    }
+
+    fun advanceSilently() {
+        if (!NetworkMonitor.isOnline(context)) {
+            isOffline = true
+            isBuffering = false
+            exoPlayer.pause()
+            return
+        }
+
+        // First try next mirror of the exact same channel with its own headers
+        if (candidateIndex + 1 < candidateSources.size) {
             hasRenderedFirstFrame = false
             isBuffering = true
-            errorArabic = null
             candidateIndex += 1
+            return
+        }
+
+        // All mirrors failed while ONLINE -> silently jump to next unvisited channel (zero error popups!)
+        if (!visitedIds.contains(currentChannel.id)) visitedIds.add(currentChannel.id)
+        val nextChannel = playlist.firstOrNull { !visitedIds.contains(it.id) }
+            ?: run {
+                visitedIds.clear()
+                playlist.firstOrNull { it.id != currentChannel.id }
+            }
+
+        if (nextChannel != null) {
+            switchNoticeArabic = "تم الانتقال تلقائياً إلى: ${nextChannel.nameArabic}"
+            currentChannel = nextChannel
         } else {
-            isBuffering = false
-            isPlaying = false
-            exoPlayer.pause()
-            errorArabic = failMessage
+            // Only one channel in playlist: quietly retry
+            candidateIndex = 0
+            retryNonce += 1
         }
     }
 
@@ -182,24 +230,23 @@ fun LiveTvPlayerScreen(
             override fun onRenderedFirstFrame() {
                 hasRenderedFirstFrame = true
                 isBuffering = false
-                errorArabic = null
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
                     Player.STATE_BUFFERING -> {
-                        if (!isPausedByUser) isBuffering = true
+                        if (!isPausedByUser && !isOffline) isBuffering = true
                     }
                     Player.STATE_READY -> {
                         isSeekable = exoPlayer.isCurrentMediaItemSeekable
                         if (hasRenderedFirstFrame) {
                             isBuffering = false
-                            errorArabic = null
                         }
                     }
                     Player.STATE_ENDED -> {
                         isPlaying = false
                         isBuffering = false
+                        if (!isPausedByUser && !isOffline) advanceSilently()
                     }
                     Player.STATE_IDLE -> {
                         isBuffering = false
@@ -211,12 +258,11 @@ fun LiveTvPlayerScreen(
                 isPlaying = playing
                 if (playing && hasRenderedFirstFrame) {
                     isBuffering = false
-                    errorArabic = null
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                tryNextMirrorOrFail("تعذر عرض البث المباشر لهذه القناة حالياً")
+                advanceSilently()
             }
         }
         exoPlayer.addListener(listener)
@@ -226,36 +272,34 @@ fun LiveTvPlayerScreen(
         }
     }
 
-    // Load active candidate URL with per-channel headers + 7s first-frame watchdog
-    LaunchedEffect(currentChannel.id, candidateIndex, retryNonce) {
-        val url = candidateUrls.getOrNull(candidateIndex) ?: return@LaunchedEffect
-        errorArabic = null
+    // Load active candidate source with explicit HlsMediaSource & 12s first-frame watchdog
+    LaunchedEffect(currentChannel.id, candidateIndex, retryNonce, isOffline) {
+        if (isOffline) {
+            isBuffering = false
+            return@LaunchedEffect
+        }
+        val source = candidateSources.getOrNull(candidateIndex) ?: return@LaunchedEffect
         hasRenderedFirstFrame = false
         isBuffering = true
         isPausedByUser = false
-        if (candidateIndex == 0) {
-            statusHintArabic = "جاري الاتصال بالبث المباشر..."
-        }
         onChannelChanged(currentChannel)
 
-        val mediaSource = PlayerConfigFactory.buildChannelMediaSourceFactory(
+        val mediaSource = PlayerConfigFactory.buildChannelMediaSource(
             context = context,
             okHttpClient = okHttpClient,
-            userAgent = currentChannel.userAgent,
-            referrer = currentChannel.referrer
-        ).createMediaSource(MediaItem.fromUri(url))
-
+            source = source
+        )
         exoPlayer.setMediaSource(mediaSource)
         exoPlayer.prepare()
         exoPlayer.playWhenReady = true
 
-        delay(7_000L)
-        if (!hasRenderedFirstFrame && !isPausedByUser && errorArabic == null) {
-            tryNextMirrorOrFail("تعذر عرض صورة هذه القناة حالياً، جرّب إعادة المحاولة أو القناة التالية")
+        delay(12_000L)
+        if (!hasRenderedFirstFrame && !isPausedByUser && !isOffline) {
+            advanceSilently()
         }
     }
 
-    // Clean live timeline update loop (no confusing -00:20 HLS buffer edge countdown)
+    // Clean live timeline update loop
     LaunchedEffect(exoPlayer) {
         while (isActive) {
             if (!isScrubbing) {
@@ -274,7 +318,7 @@ fun LiveTvPlayerScreen(
         }
     }
 
-    // Auto-hide controls after 4.5s while actively showing live video
+    // Auto-hide controls after 4.5s while playing live
     LaunchedEffect(showControls, isPlaying, isPausedByUser, hasRenderedFirstFrame, showDrawer, isScrubbing) {
         if (showControls && isPlaying && hasRenderedFirstFrame && !isPausedByUser && !showDrawer && !isScrubbing) {
             delay(4_500L)
@@ -295,15 +339,6 @@ fun LiveTvPlayerScreen(
             exoPlayer.pause()
             showControls = true
         }
-    }
-
-    fun playNextChannel() {
-        val idx = playlist.indexOfFirst { it.id == currentChannel.id }
-        val next = if (idx >= 0 && playlist.size > 1) {
-            playlist[(idx + 1) % playlist.size]
-        } else currentChannel
-        currentChannel = next
-        errorArabic = null
     }
 
     fun jumpToLive() {
@@ -329,10 +364,14 @@ fun LiveTvPlayerScreen(
                 if (showDrawer) showDrawer = false else showControls = !showControls
             }
     ) {
-        // TextureView-backed PlayerView prevents black-screen SurfaceView bugs inside Compose
+        // TextureView-backed PlayerView with explicit MATCH_PARENT params
         AndroidView(
             factory = { ctx ->
                 val view = LayoutInflater.from(ctx).inflate(R.layout.view_masar_player, null, false) as PlayerView
+                view.layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
                 view.player = exoPlayer
                 view
             },
@@ -344,8 +383,8 @@ fun LiveTvPlayerScreen(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Loading indicator shown until the FIRST actual video frame is rendered
-        if ((isBuffering || !hasRenderedFirstFrame) && !isPausedByUser && errorArabic == null) {
+        // Loading spinner until the FIRST actual video frame renders (never shows error popup online!)
+        if (!isOffline && (isBuffering || !hasRenderedFirstFrame) && !isPausedByUser) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -360,7 +399,7 @@ fun LiveTvPlayerScreen(
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        text = statusHintArabic,
+                        text = "جاري تشغيل البث المباشر...",
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
@@ -369,8 +408,8 @@ fun LiveTvPlayerScreen(
             }
         }
 
-        // Clear centered Resume indicator when paused by user
-        if (isPausedByUser && errorArabic == null) {
+        // Centered Pause / Resume indicator
+        if (!isOffline && isPausedByUser) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -407,63 +446,91 @@ fun LiveTvPlayerScreen(
             }
         }
 
-        // Error overlay with instant Arabic Retry & Next Channel buttons
-        if (errorArabic != null) {
+        // STRICTLY ONLY error state shown in Masar: No Internet Connection
+        if (isOffline) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.85f)),
+                    .background(Color.Black.copy(alpha = 0.88f)),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(24.dp)
+                    modifier = Modifier.padding(28.dp)
                 ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WifiOff,
+                        contentDescription = null,
+                        tint = MasarColors.BeigeWarm,
+                        modifier = Modifier.size(60.dp)
+                    )
+                    Spacer(Modifier.height(16.dp))
                     Text(
-                        text = errorArabic.orEmpty(),
+                        text = "لا يوجد اتصال بالإنترنت",
                         color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(Modifier.height(20.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(
-                            onClick = {
-                                errorArabic = null
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "يرجى التحقق من الشبكة ثم المحاولة مرة أخرى",
+                        color = MasarColors.DarkTextSecondary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(Modifier.height(22.dp))
+                    Button(
+                        onClick = {
+                            val online = NetworkMonitor.isOnline(context)
+                            isOffline = !online
+                            if (online) {
                                 candidateIndex = 0
                                 retryNonce += 1
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = MasarColors.EmeraldPrimary),
-                            shape = RoundedCornerShape(50)
-                        ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("إعادة المحاولة")
-                        }
-                        if (playlist.size > 1) {
-                            OutlinedButton(
-                                onClick = { playNextChannel() },
-                                shape = RoundedCornerShape(50)
-                            ) {
-                                Icon(Icons.Rounded.SkipNext, contentDescription = null, tint = Color.White)
-                                Spacer(Modifier.width(6.dp))
-                                Text("القناة التالية", color = Color.White)
                             }
-                        }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MasarColors.EmeraldPrimary),
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("إعادة المحاولة", fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
 
+        // Subtle auto-switch toast pill
+        AnimatedVisibility(
+            visible = switchNoticeArabic != null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(top = 74.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(MasarColors.EmeraldDeep.copy(alpha = 0.94f))
+                    .border(1.dp, MasarColors.BeigeWarm.copy(0.55f), RoundedCornerShape(50))
+                    .padding(horizontal = 16.dp, vertical = 7.dp)
+            ) {
+                Text(
+                    text = switchNoticeArabic.orEmpty(),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+
         // Top & bottom interactive controls overlay
         AnimatedVisibility(
-            visible = showControls || errorArabic != null || isPausedByUser,
+            visible = showControls || isPausedByUser || isOffline,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.fillMaxSize()
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                // Top Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -522,130 +589,131 @@ fun LiveTvPlayerScreen(
                     }
                 }
 
-                // Bottom interactive timeline ("timeline stick") + buttons
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                        .background(
-                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(0.92f)))
-                        )
-                        .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(horizontal = 18.dp, vertical = 14.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = when {
-                                isLiveNow -> "مباشر الآن"
-                                isPausedByUser -> "متوقف مؤقتاً"
-                                else -> "تأخير ${formatClock(behindLiveMs)}"
-                            },
-                            color = if (isLiveNow) MasarColors.BeigeLight else Color.White,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Slider(
-                            value = scrubFraction,
-                            onValueChange = { value ->
-                                if (isSeekable && durationMs > 0L) {
-                                    isScrubbing = true
-                                    scrubFraction = value
-                                }
-                            },
-                            onValueChangeFinished = {
-                                if (isSeekable && durationMs > 0L) {
-                                    val target = (scrubFraction * durationMs).toLong()
-                                    exoPlayer.seekTo(target)
-                                    positionMs = target
-                                }
-                                isScrubbing = false
-                            },
-                            enabled = isSeekable && durationMs > 0L,
-                            colors = SliderDefaults.colors(
-                                thumbColor = MasarColors.BeigeWarm,
-                                activeTrackColor = MasarColors.EmeraldBright,
-                                inactiveTrackColor = Color.White.copy(alpha = 0.25f)
-                            ),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                if (!isOffline) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.BottomCenter)
+                            .background(
+                                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(0.92f)))
+                            )
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(horizontal = 18.dp, vertical = 14.dp)
                     ) {
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .clip(CircleShape)
-                                    .background(MasarColors.EmeraldPrimary)
-                                    .pressScaleClickable { togglePause() },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = if (isPausedByUser || !isPlaying) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                                    contentDescription = if (isPausedByUser || !isPlaying) "تشغيل" else "إيقاف مؤقت",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
-
-                            IconButton(
-                                onClick = {
-                                    if (isSeekable) {
-                                        exoPlayer.seekTo((exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L))
+                            Text(
+                                text = when {
+                                    isLiveNow -> "مباشر الآن"
+                                    isPausedByUser -> "متوقف مؤقتاً"
+                                    else -> "تأخير ${formatClock(behindLiveMs)}"
+                                },
+                                color = if (isLiveNow) MasarColors.BeigeLight else Color.White,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Slider(
+                                value = scrubFraction,
+                                onValueChange = { value ->
+                                    if (isSeekable && durationMs > 0L) {
+                                        isScrubbing = true
+                                        scrubFraction = value
                                     }
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Replay10,
-                                    contentDescription = "العودة ١٠ ثوانٍ",
-                                    tint = if (isSeekable) Color.White else Color.White.copy(0.4f),
-                                    modifier = Modifier.size(30.dp)
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color.White.copy(alpha = 0.14f))
-                                    .pressScaleClickable { jumpToLive() }
-                                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                            ) {
-                                Text(
-                                    text = "العودة للبث المباشر",
-                                    color = MasarColors.BeigeLight,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                                },
+                                onValueChangeFinished = {
+                                    if (isSeekable && durationMs > 0L) {
+                                        val target = (scrubFraction * durationMs).toLong()
+                                        exoPlayer.seekTo(target)
+                                        positionMs = target
+                                    }
+                                    isScrubbing = false
+                                },
+                                enabled = isSeekable && durationMs > 0L,
+                                colors = SliderDefaults.colors(
+                                    thumbColor = MasarColors.BeigeWarm,
+                                    activeTrackColor = MasarColors.EmeraldBright,
+                                    inactiveTrackColor = Color.White.copy(alpha = 0.25f)
+                                ),
+                                modifier = Modifier.weight(1f)
+                            )
                         }
 
                         Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(MasarColors.EmeraldDeep)
-                                .border(1.dp, MasarColors.BeigeWarm.copy(0.45f), RoundedCornerShape(50))
-                                .pressScaleClickable { showDrawer = true }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.List, contentDescription = "القنوات", tint = Color.White)
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = "القنوات",
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelLarge
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .clip(CircleShape)
+                                        .background(MasarColors.EmeraldPrimary)
+                                        .pressScaleClickable { togglePause() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (isPausedByUser || !isPlaying) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                                        contentDescription = if (isPausedByUser || !isPlaying) "تشغيل" else "إيقاف مؤقت",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(32.dp)
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = {
+                                        if (isSeekable) {
+                                            exoPlayer.seekTo((exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L))
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Replay10,
+                                        contentDescription = "العودة ١٠ ثوانٍ",
+                                        tint = if (isSeekable) Color.White else Color.White.copy(0.4f),
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color.White.copy(alpha = 0.14f))
+                                        .pressScaleClickable { jumpToLive() }
+                                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                                ) {
+                                    Text(
+                                        text = "العودة للبث المباشر",
+                                        color = MasarColors.BeigeLight,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(MasarColors.EmeraldDeep)
+                                    .border(1.dp, MasarColors.BeigeWarm.copy(0.45f), RoundedCornerShape(50))
+                                    .pressScaleClickable { showDrawer = true }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.List, contentDescription = "القنوات", tint = Color.White)
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = "القنوات",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
                         }
                     }
                 }
@@ -654,7 +722,7 @@ fun LiveTvPlayerScreen(
 
         // Smooth floating bottom channel-switcher drawer
         AnimatedVisibility(
-            visible = showDrawer,
+            visible = showDrawer && !isOffline,
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -708,6 +776,7 @@ fun LiveTvPlayerScreen(
                                     RoundedCornerShape(16.dp)
                                 )
                                 .pressScaleClickable {
+                                    visitedIds.clear()
                                     currentChannel = ch
                                     showDrawer = false
                                 }

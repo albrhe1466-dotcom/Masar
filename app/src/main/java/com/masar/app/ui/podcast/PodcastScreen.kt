@@ -70,9 +70,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.masar.app.domain.model.Country
 import com.masar.app.domain.model.PodcastEpisode
 import com.masar.app.domain.model.PodcastShow
 import com.masar.app.player.AudioPlaybackState
+import com.masar.app.ui.components.CountrySelectorBar
 import com.masar.app.ui.components.MediaLogoImage
 import com.masar.app.ui.components.ShimmerBox
 import com.masar.app.ui.components.SoundwaveVisualizer
@@ -84,6 +86,7 @@ import com.masar.app.ui.tv.formatClock
 fun PodcastScreen(
     uiState: PodcastUiState,
     downloadProgress: Map<String, Float>,
+    onCountrySelected: (Country) -> Unit,
     onFilterSelected: (PodcastTabFilter) -> Unit,
     onShowClicked: (PodcastShow) -> Unit,
     onCloseShow: () -> Unit,
@@ -161,12 +164,18 @@ fun PodcastScreen(
             }
         }
 
+        // Country selector with all 11 custom vector flags (same as Home & Radio)
+        CountrySelectorBar(
+            selectedCountryCode = uiState.selectedCountry.code,
+            onCountrySelected = onCountrySelected
+        )
+
         AnimatedContent(
-            targetState = uiState.selectedShow,
+            targetState = Pair(uiState.selectedCountry.code, uiState.selectedShow),
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = "podcast_content_switch",
             modifier = Modifier.weight(1f)
-        ) { activeShow ->
+        ) { (_, activeShow) ->
             if (activeShow != null) {
                 ShowEpisodesView(
                     show = activeShow,
@@ -513,36 +522,36 @@ private fun EpisodeCard(
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
-                if (episode.isDownloaded) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(MasarColors.EmeraldDeep)
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = MasarColors.BeigeLight,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = "محفوظ",
-                            color = MasarColors.BeigeLight,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                Text(
+                    text = if (episode.isDownloaded) "محفوظ" else "تشغيل مباشر عبر الإنترنت",
+                    color = if (episode.isDownloaded) MasarColors.BeigeLight else MasarColors.EmeraldBright,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (episode.isDownloaded) FontWeight.Bold else FontWeight.Medium
+                )
             }
         }
         Spacer(Modifier.width(6.dp))
-        // Animated download/delete control
+        // Direct instant play over Wi-Fi (no download needed)
         Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MasarColors.EmeraldPrimary)
+                .pressScaleClickable(onClick = onPlay),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Rounded.PlayArrow,
+                contentDescription = "تشغيل مباشر",
+                tint = Color.White,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        // Optional download/delete control for offline road listening
+        Box(
+            modifier = Modifier
+                .size(40.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.background)
                 .pressScaleClickable(onClick = onDownloadToggle),

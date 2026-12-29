@@ -1,11 +1,14 @@
 package com.masar.app.data.repository
 
+import android.content.Context
 import com.masar.app.data.local.MasarDao
 import com.masar.app.data.local.TvChannelEntity
 import com.masar.app.data.remote.IptvService
 import com.masar.app.data.remote.M3uParser
+import com.masar.app.data.remote.StreamHealthChecker
 import com.masar.app.domain.model.SupportedCountries
 import com.masar.app.domain.model.TvChannel
+import com.masar.app.util.NetworkMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -16,11 +19,15 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
+class OfflineException : IllegalStateException("لا يوجد اتصال بالإنترنت")
+
 class LiveTvRepository(
+    private val context: Context,
     private val dao: MasarDao,
-    private val iptvService: IptvService
+    private val iptvService: IptvService,
+    private val healthChecker: StreamHealthChecker
 ) {
-    private val cacheTtlMs = 20 * 60 * 1000L // 20 minutes
+    private val cacheTtlMs = 20 * 60 * 1000L
     private val prefetchSemaphore = Semaphore(3)
 
     fun observeChannels(countryCode: String): Flow<List<TvChannel>> =
@@ -46,12 +53,30 @@ class LiveTvRepository(
                 return@withContext Result.success(cached.map { it.toDomain() })
             }
 
+            if (!NetworkMonitor.isOnline(context)) {
+                return@withContext if (cached.isNotEmpty()) {
+                    Result.success(cached.map { it.toDomain() })
+                } else {
+                    Result.failure(OfflineException())
+                }
+            }
+
             try {
                 val url = "https://iptv-org.github.io/iptv/countries/$code.m3u"
-                val m3uText = iptvService.fetchPlaylist(url)
-                val parsed = M3uParser.parse(m3uText, code)
-                if (parsed.isNotEmpty()) {
-                    val entities = parsed.mapIndexed { index, ch ->
+                val parsed = runCatching {
+                    val m3uText = iptvService.fetchPlaylist(url)
+                    M3uParser.parse(m3uText, code)
+                }.getOrDefault(emptyList())
+
+                val extras = VerifiedCuratedChannels.extrasForCountry(code)
+                val mergedCandidates = mergeDeduplicated(parsed, extras)
+
+                // Deep-probe master -> variant -> segment bytes so broken channels are never shown
+                val verified = healthChecker.filterVerifiedChannels(mergedCandidates)
+                val finalChannels = if (verified.isNotEmpty()) verified else extras
+
+                if (finalChannels.isNotEmpty()) {
+                    val entities = finalChannels.mapIndexed { index, ch ->
                         TvChannelEntity(
                             id = ch.id,
                             countryCode = ch.countryCode,
@@ -60,7 +85,7 @@ class LiveTvRepository(
                             logoUrl = ch.logoUrl,
                             categoryArabic = ch.categoryArabic,
                             qualityTag = ch.qualityTag,
-                            fallbackUrlsSerialized = ch.fallbackUrls.joinToString("\n"),
+                            alternateSourcesSerialized = TvChannelEntity.encodeStreamSources(ch.alternateSources),
                             userAgent = ch.userAgent,
                             referrer = ch.referrer,
                             sortOrder = index,
@@ -68,20 +93,32 @@ class LiveTvRepository(
                         )
                     }
                     dao.replaceTvChannelsForCountry(code, entities)
-                    Result.success(parsed)
+                    Result.success(finalChannels)
                 } else if (cached.isNotEmpty()) {
                     Result.success(cached.map { it.toDomain() })
                 } else {
-                    Result.failure(IllegalStateException("لا توجد قنوات متاحة حالياً"))
+                    Result.failure(OfflineException())
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 if (cached.isNotEmpty()) {
                     Result.success(cached.map { it.toDomain() })
                 } else {
-                    Result.failure(e)
+                    Result.failure(OfflineException())
                 }
             }
         }
+
+    private fun mergeDeduplicated(primary: List<TvChannel>, extras: List<TvChannel>): List<TvChannel> {
+        val out = ArrayList<TvChannel>()
+        val seenUrls = HashSet<String>()
+        val seenNames = HashSet<String>()
+        for (ch in primary + extras) {
+            if (seenUrls.add(ch.streamUrl) && seenNames.add(ch.nameArabic)) {
+                out.add(ch)
+            }
+        }
+        return out
+    }
 
     suspend fun prefetchCountries(priorityCountryCode: String) = coroutineScope {
         val priority = SupportedCountries.fromCode(priorityCountryCode).code

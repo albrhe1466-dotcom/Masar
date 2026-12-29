@@ -60,9 +60,9 @@ jobs:
 
       - name: Prepare APK asset
         run: |
-          TAG="${GITHUB_REF_NAME:-v1.0.2}"
+          TAG="${GITHUB_REF_NAME:-v1.0.3}"
           if [[ "$TAG" != v* ]]; then
-            TAG="v1.0.2"
+            TAG="v1.0.3"
           fi
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/Masar-${TAG}.apk"
