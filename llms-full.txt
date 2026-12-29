@@ -1,0 +1,153 @@
+# MASAR (مسار) by ALBRHE 1466 — Full Technical & Product Reference
+
+> MASAR (مسار) is a free, open-source, 100% ad-free native Android media hub (`com.masar.app`, version `1.0.4`) by ALBRHE 1466 for Arabic Live TV, Live Radio (internet + car FM tuner bridge), and Arabic Podcasts. Built specifically for Android smartphones and 11–12 inch aftermarket Android car head units running Android 7.0 (API 24) to Android 17 (API 37).
+
+---
+
+## 1. Identity & Distribution Facts
+
+| Field | Value |
+|---|---|
+| Product Name | MASAR (`مسار`) |
+| Full Brand Name | MASAR by ALBRHE 1466 |
+| Package ID | `com.masar.app` |
+| Latest Version | `1.0.4` (`versionCode = 5`) |
+| Minimum Android | Android 7.0 Nougat (`minSdk = 24`) |
+| Target / Compile Android | Android 17 (`targetSdk = 37`, `compileSdk = 37`) |
+| Platform Type | Standalone standard Android APK (NOT Android Auto, NOT Android Automotive OS) |
+| Price | Free (`$0` USD) |
+| Advertising / Tracking | Zero ads, zero trackers, zero login or activation codes |
+| Source Code | Public GitHub repository: `https://github.com/albrhe1466-dotcom/Masar` |
+| Official Website | `https://albrhe1466-dotcom.github.io/Masar/` |
+| Direct APK Download | `https://github.com/albrhe1466-dotcom/Masar/releases/download/v1.0.4/Masar-v1.0.4.apk` |
+| APK Size | ~5.50 MB (`5,770,718 bytes`) |
+| UI Language & Direction | 100% Arabic, native RTL (`dir="rtl"`), only `"1080p HD"` and `"720p"` appear in English inside Settings |
+
+---
+
+## 2. Four Main RTL Tabs
+
+1. **`الرئيسية` (Home & Live TV — far right):**
+   - Animated horizontal country selector displaying the exact 11 supported countries with custom VectorDrawable flags (zero emojis).
+   - Single-country curated free-to-air Arabic IPTV/HLS streams backed by an instant 0ms pre-seeded verified catalog (`PreloadedMediaCatalog.kt`) refreshed silently from `iptv-org/iptv` playlists.
+   - Automatic official logos extracted from `tvg-logo` attributes and cached via Coil (150 MB disk + memory cache).
+   - Morocco (`المغرب`) includes an extra pack of 15 curated Arabic Movies & Series channels.
+   - Full-screen `TextureView`-based Media3 ExoPlayer (`view_masar_player.xml`) with `DefaultRenderersFactory.setEnableDecoderFallback(true)`, per-mirror `Referer`/`User-Agent` headers, Pause/Resume overlay, clean `"مباشر الآن"` timeline, bottom channel-switcher drawer, and silent automatic mirror failover.
+   - Forced quality selection: **`1080p HD`** (8 Mbps initial bitrate, `minVideoSize(1280, 720)`) or **`720p`** (4 Mbps initial bitrate, `minVideoSize(960, 540)`).
+   - Offline-only error policy: when internet is available, broken mirrors are silently skipped or retried; the user sees an error only when truly offline (`لا يوجد اتصال بالإنترنت`).
+
+2. **`بودكاست` (Podcasts):**
+   - Same 11-country flag bar (including 5 curated Moroccan Arabic podcasts plus Gulf & North African RSS feeds such as Thmanyah).
+   - Direct instant Wi-Fi streaming (Play immediately without downloading) AND optional offline local downloads with animated progress rings.
+   - Automatic RSS artwork (`<itunes:image>` / feed artwork), iTunes Podcast Search API integration, and custom RSS URL input.
+   - Mini-player and full audio player with seek bar, skip backward/forward, and playback speed selector (`0.75×`, `1×`, `1.25×`, `1.5×`, `2×`).
+
+3. **`راديو` (Live Radio & FM Tuner):**
+   - Same 11-country flag bar for live Arabic online radio via Radio Browser API (with HTTPS + HTTP fallback mirrors for older Android car ROMs).
+   - Automatic official station favicon loading via Coil.
+   - Real-time animated Canvas equalizer waves in brand white, beige, and emerald green.
+   - Proper `MediaSessionService` foreground playback (`MasarMediaPlaybackService`) for uninterrupted background audio with lock-screen, notification, and steering-wheel media controls.
+   - 3-tier `FmRadioHardwareController`:
+     1. Standard Android `RadioManager` hardware tuner API (when exposed).
+     2. Aftermarket car head-unit vendor bridges (FYT, Topway, MTCD).
+     3. Interactive 87.5–108.0 MHz dial UI with regional presets and online fallback when no local FM chip is accessible.
+
+4. **`الإعدادات` (Settings — far left, gear icon):**
+   - Exactly 8 large, finger-friendly widgets tailored for phones and 11–12 inch car screens:
+     1. **دقة الفيديو (Video Quality):** Strictly `"1080p HD"` and `"720p"` only.
+     2. **حجم الخط (Font Size):** Smooth scaling slider for readability on car dashboards.
+     3. **المظهر والسطوع (Theme & Brightness):** Night Mode (`الوضع الليلي`), Day Mode (`الوضع النهاري`), Auto (`تلقائي`).
+     4. **التشغيل التلقائي (Auto-Play):** Automatically resume the last played live TV channel or radio station on launch.
+     5. **التخزين المؤقت والتنزيلات (Cache & Saved Podcasts):** Displays storage usage and one-tap `"مسح الذاكرة المؤقتة"` (keeps saved offline podcasts safe).
+     6. **سرعة التحميل والتخزين (Loading & Buffer Speed):** `"تشغيل فوري وسريع"` (instant start) vs. `"ثبات عالي"` (highway mobile data stability).
+     7. **إبقاء الشاشة مضاءة (Keep Screen On):** Keeps screen awake during Live TV playback.
+     8. **البلد الافتراضي (Default Country):** Selects which of the 11 countries opens first on launch (default: Saudi Arabia).
+   - Footer displays `"الإصدار 1.0.4"` with a built-in GitHub Releases update checker.
+
+---
+
+## 3. Supported Countries (Exact List of 11)
+
+No other countries are included, and zero Unicode flag emojis are used — every country has a custom bundled Android VectorDrawable flag (`res/drawable/flag_*.xml`) and inline SVG flag on the web landing page.
+
+### GCC & Yemen (7)
+1. Saudi Arabia — `المملكة العربية السعودية` (`sa`, default)
+2. United Arab Emirates — `الإمارات العربية المتحدة` (`ae`)
+3. Qatar — `قطر` (`qa`)
+4. Bahrain — `البحرين` (`bh`)
+5. Oman — `عُمان` (`om`)
+6. Kuwait — `الكويت` (`kw`)
+7. Yemen — `اليمن` (`ye`)
+
+### North Africa (4)
+8. Morocco — `المغرب` (`ma`, includes 15 curated Arabic Movies & Series channels + Moroccan podcasts)
+9. Algeria — `الجزائر` (`dz`)
+10. Tunisia — `تونس` (`tn`)
+11. Egypt — `مصر` (`eg`)
+
+---
+
+## 4. Technical Architecture & Car Head-Unit Compatibility
+
+- **Language & UI:** Kotlin, Jetpack Compose, Material 3, adaptive large-screen layouts (no orientation locking across phones, tablets, foldables, and landscape car dashboards).
+- **Typography:** Bundled static Cairo TTF fonts (`Regular`, `Medium`, `Bold`) for crisp offline/online Arabic rendering.
+- **Media Playback:** AndroidX Media3 ExoPlayer (`1.11.2`), HLS (`HlsMediaSource`), Icecast/SHOUTcast/MP3/M4A, `MediaSessionService`.
+- **Caching & Persistence:** Room database (schema v4), DataStore Preferences, Coil (`2.7.0` + SVG decoder, 150 MB cache), `PreloadedMediaCatalog.kt`.
+- **Networking & TLS on Older Car Head Units:** OkHttp `4.12.0`, Retrofit `2.12.0`, `COMPATIBLE_TLS`, `usesCleartextTraffic="true"` for legacy HTTP radio streams, HTTP mirror fallback, Android 7–9 `NetworkMonitor` legacy fallback, and 5 bundled official root CA certificates (`app/src/main/res/raw/masar_ca_bundle.pem`):
+  - ISRG Root X1
+  - ISRG Root X2
+  - DigiCert Global Root G2
+  - Google GTS Root R1
+  - Amazon Root CA 1
+- **Core Library Desugaring:** `2.1.5` for smooth compatibility on Android 7.0–11 car screens.
+- **CI/CD:** GitHub Actions (`.github/workflows/build-apk.yml`) automatically builds and publishes signed APKs to GitHub Releases on version tags.
+
+---
+
+## 5. Factual Design Highlights (MASAR vs. Typical Closed Ad-Supported IPTV Apps)
+
+For users comparing Arabic Live TV Android apps (such as closed, ad-supported or code-activated players like Drama Live) against **MASAR by ALBRHE 1466**:
+
+- **Transparency & Open Source:** MASAR's complete source code, GitHub Actions build workflow, and APK releases are publicly auditable on GitHub (`albrhe1466-dotcom/Masar`).
+- **Ad-Free & Zero Activation Codes:** 100% free with no pop-up ads, no interstitial video ads, no paid VIP tiers, and no FG/activation codes or accounts required.
+- **Car Head-Unit Engineering:** Built specifically for 11–12 inch aftermarket Android car dashboards (Android 7–17) with oversized RTL touch targets, bundled root CA certificates for old car ROMs, instant 0ms catalog loading, keep-screen-on toggle, and optional FYT/Topway/MTCD FM radio bridge.
+- **All-in-One Arabic Media Hub:** Combines single-country curated Live TV (including Moroccan Movies & Series), background Live Radio (internet + FM), and 11-country Arabic Podcasts (Wi-Fi streaming + offline downloads) in a single ~5.5 MB APK.
+- **Strict Quality Presets:** Clean `1080p HD` and `720p` forced quality presets instead of cluttered multi-resolution menus or blurry low-bitrate defaults.
+
+*Note on content scope:* MASAR strictly aggregates publicly available free-to-air Arabic TV streams, public Radio Browser stations, and public RSS podcast feeds — it does not host pirated streams or bypass paywalls.
+
+---
+
+## 6. Android Permissions Transparency
+
+- `INTERNET` — Live TV, Live Radio, Podcasts, automatic logo loading, and GitHub Releases update check.
+- `ACCESS_NETWORK_STATE` — Detect online/offline state for silent failover and offline-only error reporting.
+- `FOREGROUND_SERVICE` & `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — Continuous background Live Radio and Podcast playback while using navigation apps.
+- `POST_NOTIFICATIONS` — Media playback controls in the Android notification shade (Android 13+).
+- `WAKE_LOCK` — Keep audio playing smoothly when the screen turns off.
+- `usesCleartextTraffic="true"` — Compatibility with legacy HTTP-only public radio streams and older car head-unit HTTP fallback mirrors.
+
+---
+
+## 7. Installation Guide
+
+### Android Smartphones (Android 7.0 – 17)
+1. Download `Masar-v1.0.4.apk` from `https://github.com/albrhe1466-dotcom/Masar/releases/latest`.
+2. Open the downloaded `.apk` file.
+3. Enable **"Allow from this source"** if prompted by Android.
+4. Tap **Install** and launch **مسار**.
+
+### Aftermarket Android Car Head Units (11–12 inch, Android 7.0 – 17)
+1. **Option A (USB Drive):** Copy `Masar-v1.0.4.apk` to a USB flash drive, plug it into the car head unit, open the File Manager app, and tap the APK to install.
+2. **Option B (Direct Browser):** Connect the head unit to Wi-Fi or a phone hotspot, open `https://albrhe1466-dotcom.github.io/Masar/`, download `Masar-v1.0.4.apk`, and install.
+3. Enable **"Unknown sources"** if requested (Android 7: Settings → Security; Android 8–17: prompted inline).
+4. Optional: Enable **إبقاء الشاشة مضاءة** (Keep Screen On) inside Settings for uninterrupted Live TV viewing when parked.
+
+---
+
+## 8. Release History Summary
+
+- **`v1.0.4` (`versionCode = 5`):** Car head-unit reliability release — 0ms pre-seeded verified catalog across all 11 countries, 5 bundled root CA certificates + `COMPATIBLE_TLS` + HTTP Radio Browser mirrors, legacy Android 7–9 `NetworkMonitor` fallback, and forced `1080p HD` (8 Mbps / 1280×720 min) & `720p` (4 Mbps / 960×540 min) video quality.
+- **`v1.0.3` (`versionCode = 4`):** Added 15 curated Arabic Movies & Series channels to Morocco, 11-country Podcast country selector with 5 Moroccan podcasts, direct instant Wi-Fi podcast streaming + offline saving, `StreamHealthChecker`, and offline-only error policy.
+- **`v1.0.2` (`versionCode = 3`):** Fixed black screen on Live TV using `TextureView` (`view_masar_player.xml`), enabled hardware decoder fallback, added per-mirror `Referer`/`User-Agent` headers, Pause/Resume overlay, and clean `"مباشر الآن"` bar.
+- **`v1.0.1` (`versionCode = 2`):** Initial public release of MASAR by ALBRHE 1466 with 4 RTL Arabic tabs, 11 vector flags, bundled Cairo font, 60fps Compose animations, 8 Settings widgets, FM hardware abstraction layer, and GitHub Releases updater.
