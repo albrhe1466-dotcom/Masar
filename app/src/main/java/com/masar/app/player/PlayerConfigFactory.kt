@@ -33,12 +33,19 @@ object PlayerConfigFactory {
     }
 
     /**
-     * Conservative 700 kbps initial estimate forces adaptive HLS streams to grab a fast
-     * 360p/540p first segment in under 1 second, then ramp up smoothly to 720p / 1080p HD.
+     * High initial bitrate estimate forces adaptive HLS streams to start on crisp
+     * 1080p HD or 720p immediately instead of blurry 240p/360p!
      */
-    fun buildBandwidthMeter(context: Context): DefaultBandwidthMeter {
+    fun buildBandwidthMeter(
+        context: Context,
+        videoQuality: VideoQuality = VideoQuality.HD_1080P
+    ): DefaultBandwidthMeter {
+        val initialBps = when (videoQuality) {
+            VideoQuality.HD_1080P -> 8_000_000L
+            VideoQuality.HD_720P -> 4_000_000L
+        }
         return DefaultBandwidthMeter.Builder(context)
-            .setInitialBitrateEstimate(700_000L)
+            .setInitialBitrateEstimate(initialBps)
             .build()
     }
 
@@ -46,9 +53,9 @@ object PlayerConfigFactory {
         return when (profile) {
             BufferProfile.FAST_START -> DefaultLoadControl.Builder()
                 .setBufferDurationsMs(
-                    /* minBufferMs = */ 2_500,
-                    /* maxBufferMs = */ 15_000,
-                    /* bufferForPlaybackMs = */ 450,
+                    /* minBufferMs = */ 3_000,
+                    /* maxBufferMs = */ 18_000,
+                    /* bufferForPlaybackMs = */ 500,
                     /* bufferForPlaybackAfterRebufferMs = */ 1_200
                 )
                 .setPrioritizeTimeOverSizeThresholds(true)
@@ -102,20 +109,20 @@ object PlayerConfigFactory {
 
     fun buildTrackSelector(context: Context, videoQuality: VideoQuality): DefaultTrackSelector {
         return DefaultTrackSelector(context).apply {
-            setParameters(
-                buildUponParameters()
-                    .setMaxVideoSize(videoQuality.maxWidth, videoQuality.maxHeight)
-                    .setExceedVideoConstraintsIfNecessary(true)
-                    .setExceedRendererCapabilitiesIfNecessary(true)
-                    .setForceHighestSupportedBitrate(false)
-            )
+            applyVideoQuality(this, videoQuality)
         }
     }
 
     fun applyVideoQuality(selector: DefaultTrackSelector, videoQuality: VideoQuality) {
+        val (minW, minH) = when (videoQuality) {
+            VideoQuality.HD_1080P -> 1280 to 720
+            VideoQuality.HD_720P -> 960 to 540
+        }
         selector.setParameters(
             selector.buildUponParameters()
+                .setMinVideoSize(minW, minH)
                 .setMaxVideoSize(videoQuality.maxWidth, videoQuality.maxHeight)
+                .setForceHighestSupportedBitrate(true)
                 .setExceedVideoConstraintsIfNecessary(true)
                 .setExceedRendererCapabilitiesIfNecessary(true)
         )

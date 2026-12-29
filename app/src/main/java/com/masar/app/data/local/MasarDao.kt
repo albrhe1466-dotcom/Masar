@@ -29,6 +29,9 @@ interface MasarDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTvChannels(items: List<TvChannelEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertTvChannelsIgnore(items: List<TvChannelEntity>)
+
     @Transaction
     suspend fun replaceTvChannelsForCountry(countryCode: String, items: List<TvChannelEntity>) {
         deleteTvChannelsForCountry(countryCode)
@@ -53,6 +56,9 @@ interface MasarDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRadioStations(items: List<RadioStationEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRadioStationsIgnore(items: List<RadioStationEntity>)
 
     @Transaction
     suspend fun replaceRadioStationsForCountry(countryCode: String, items: List<RadioStationEntity>) {

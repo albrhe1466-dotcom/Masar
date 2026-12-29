@@ -16,6 +16,8 @@ import com.masar.app.data.repository.UpdateChecker
 import com.masar.app.player.AudioPlaybackController
 import com.masar.app.radio.FmRadioHardwareController
 import okhttp3.Cache
+import okhttp3.ConnectionSpec
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -27,23 +29,39 @@ class MasarContainer(context: Context) {
 
     private val appContext = context.applicationContext
 
+    private val sharedSpecs = listOf(
+        ConnectionSpec.MODERN_TLS,
+        ConnectionSpec.COMPATIBLE_TLS,
+        ConnectionSpec.CLEARTEXT
+    )
+
+    private fun createDispatcher() = Dispatcher().apply {
+        maxRequests = 48
+        maxRequestsPerHost = 8
+    }
+
     val apiOkHttpClient: OkHttpClient = OkHttpClient.Builder()
+        .dispatcher(createDispatcher())
+        .connectionSpecs(sharedSpecs)
         .cache(Cache(File(appContext.cacheDir, "http_cache"), 20L * 1024L * 1024L))
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(6, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
+        .retryOnConnectionFailure(true)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .header("User-Agent", "Masar/1.0.1 Android")
+                .header("User-Agent", "Masar/1.0.4 Android")
                 .build()
             chain.proceed(request)
         }
         .build()
 
     val streamOkHttpClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(5, TimeUnit.SECONDS)
-        .readTimeout(8, TimeUnit.SECONDS)
+        .dispatcher(createDispatcher())
+        .connectionSpecs(sharedSpecs)
+        .connectTimeout(6, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .retryOnConnectionFailure(true)

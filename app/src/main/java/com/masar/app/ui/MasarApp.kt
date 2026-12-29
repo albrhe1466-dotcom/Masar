@@ -114,10 +114,14 @@ fun MasarApp(container: MasarContainer) {
         radioViewModel.selectCountry(defaultCountry)
         podcastViewModel.selectCountry(defaultCountry)
 
-        // Pre-fetch default country and background-warm remaining countries
-        launch { container.liveTvRepository.prefetchCountries(defaultCountry.code) }
-        launch { container.radioRepository.prefetchCountries(defaultCountry.code) }
-        launch { container.podcastRepository.ensureSeeded() }
+        // Instant 0ms local seed for ALL 11 countries (zero shimmer, zero connection storm on car screens!)
+        container.liveTvRepository.ensureSeeded()
+        container.radioRepository.ensureSeeded()
+        container.podcastRepository.ensureSeeded()
+
+        // Silently enrich ONLY the active default country in the background
+        launch { container.liveTvRepository.refreshCountry(defaultCountry.code, force = false) }
+        launch { container.radioRepository.refreshCountry(defaultCountry.code, force = false) }
 
         delay(1_450L)
         showSplash = false

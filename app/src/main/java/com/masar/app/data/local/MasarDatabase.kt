@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase
         PodcastShowEntity::class,
         PodcastEpisodeEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class MasarDatabase : RoomDatabase() {

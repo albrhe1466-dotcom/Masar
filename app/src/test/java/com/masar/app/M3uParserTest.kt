@@ -66,4 +66,17 @@ class M3uParserTest {
         assertTrue(extras.any { it.categoryArabic == "أفلام" })
         assertTrue(extras.size >= 10)
     }
+
+    @Test
+    fun preloadedCatalogCoversAll11CountriesForTvAndRadio() {
+        val expected = listOf("sa", "ae", "qa", "bh", "om", "kw", "ye", "ma", "dz", "tn", "eg")
+        val tv = com.masar.app.data.repository.PreloadedMediaCatalog.tvChannels()
+        val radio = com.masar.app.data.repository.PreloadedMediaCatalog.radioStations()
+        for (cc in expected) {
+            assertTrue("Missing preloaded TV for $cc", tv.any { it.countryCode == cc })
+            assertTrue("Missing preloaded Radio for $cc", radio.any { it.countryCode == cc })
+        }
+        assertTrue(tv.all { it.streamUrl.startsWith("http") && !it.streamUrl.contains("m3u8-byte.alwaysdata.net") })
+        assertTrue(radio.all { it.streamUrl.startsWith("http") })
+    }
 }

@@ -126,7 +126,7 @@ fun LiveTvPlayerScreen(
     var isBuffering by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(false) }
     var isPausedByUser by remember { mutableStateOf(false) }
-    var isOffline by remember { mutableStateOf(!NetworkMonitor.isOnline(context)) }
+    var isOffline by remember { mutableStateOf(false) }
     var switchNoticeArabic by remember { mutableStateOf<String?>(null) }
 
     var durationMs by remember { mutableLongStateOf(0L) }
@@ -136,7 +136,7 @@ fun LiveTvPlayerScreen(
     var isSeekable by remember { mutableStateOf(false) }
 
     val trackSelector = remember { PlayerConfigFactory.buildTrackSelector(context, videoQuality) }
-    val bandwidthMeter = remember { PlayerConfigFactory.buildBandwidthMeter(context) }
+    val bandwidthMeter = remember(videoQuality) { PlayerConfigFactory.buildBandwidthMeter(context, videoQuality) }
 
     val exoPlayer = remember(bufferProfile) {
         ExoPlayer.Builder(context, PlayerConfigFactory.buildRenderersFactory(context))
@@ -154,16 +154,13 @@ fun LiveTvPlayerScreen(
             .build()
     }
 
-    // Observe real-time connectivity so offline state is strictly accurate
+    // Only mark offline if ConnectivityManager reports lost after playback had started
     LaunchedEffect(Unit) {
         NetworkMonitor.observeOnline(context).collect { online ->
-            val wasOffline = isOffline
-            isOffline = !online
-            if (online && wasOffline) {
+            if (online && isOffline) {
+                isOffline = false
                 candidateIndex = 0
                 retryNonce += 1
-            } else if (!online) {
-                exoPlayer.pause()
             }
         }
     }

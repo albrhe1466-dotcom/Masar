@@ -8,27 +8,20 @@ import com.masar.app.data.remote.M3uParser
 import com.masar.app.data.remote.StreamHealthChecker
 import com.masar.app.domain.model.SupportedCountries
 import com.masar.app.domain.model.TvChannel
-import com.masar.app.util.NetworkMonitor
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 class OfflineException : IllegalStateException("لا يوجد اتصال بالإنترنت")
 
 class LiveTvRepository(
-    private val context: Context,
+    @Suppress("unused") private val context: Context,
     private val dao: MasarDao,
     private val iptvService: IptvService,
-    private val healthChecker: StreamHealthChecker
+    @Suppress("unused") private val healthChecker: StreamHealthChecker
 ) {
     private val cacheTtlMs = 20 * 60 * 1000L
-    private val prefetchSemaphore = Semaphore(3)
 
     fun observeChannels(countryCode: String): Flow<List<TvChannel>> =
         dao.observeTvChannels(countryCode.lowercase()).map { list -> list.map { it.toDomain() } }
@@ -42,41 +35,40 @@ class LiveTvRepository(
             dao.getTvChannels(countryCode.lowercase()).map { it.toDomain() }
         }
 
+    /** Instant 0ms local seeding so car head units NEVER sit on a blank shimmer screen. */
+    suspend fun ensureSeeded() = withContext(Dispatchers.IO) {
+        dao.insertTvChannelsIgnore(PreloadedMediaCatalog.tvChannels())
+    }
+
+    /**
+     * Single lightweight playlist fetch (no 500-connection startup storm!).
+     * Never wipes pre-seeded working channels if the network or TLS fails on an older car ROM.
+     */
     suspend fun refreshCountry(countryCode: String, force: Boolean = false): Result<List<TvChannel>> =
         withContext(Dispatchers.IO) {
             val code = SupportedCountries.fromCode(countryCode).code
             val now = System.currentTimeMillis()
-            val lastUpdated = dao.getTvLastUpdated(code)
+
+            // Guarantee verified pre-seeded channels exist for this country immediately
+            dao.insertTvChannelsIgnore(PreloadedMediaCatalog.tvChannelsForCountry(code))
+
+            val lastUpdated = dao.getTvLastUpdated(code) ?: 0L
             val cached = dao.getTvChannels(code)
 
-            if (!force && cached.isNotEmpty() && lastUpdated != null && (now - lastUpdated) < cacheTtlMs) {
+            if (!force && cached.isNotEmpty() && lastUpdated > 0L && (now - lastUpdated) < cacheTtlMs) {
                 return@withContext Result.success(cached.map { it.toDomain() })
-            }
-
-            if (!NetworkMonitor.isOnline(context)) {
-                return@withContext if (cached.isNotEmpty()) {
-                    Result.success(cached.map { it.toDomain() })
-                } else {
-                    Result.failure(OfflineException())
-                }
             }
 
             try {
                 val url = "https://iptv-org.github.io/iptv/countries/$code.m3u"
-                val parsed = runCatching {
-                    val m3uText = iptvService.fetchPlaylist(url)
-                    M3uParser.parse(m3uText, code)
-                }.getOrDefault(emptyList())
-
+                val m3uText = iptvService.fetchPlaylist(url)
+                val parsed = M3uParser.parse(m3uText, code)
+                val seeds = PreloadedMediaCatalog.tvChannelsForCountry(code).map { it.toDomain() }
                 val extras = VerifiedCuratedChannels.extrasForCountry(code)
-                val mergedCandidates = mergeDeduplicated(parsed, extras)
+                val merged = mergeDeduplicated(seeds, parsed + extras)
 
-                // Deep-probe master -> variant -> segment bytes so broken channels are never shown
-                val verified = healthChecker.filterVerifiedChannels(mergedCandidates)
-                val finalChannels = if (verified.isNotEmpty()) verified else extras
-
-                if (finalChannels.isNotEmpty()) {
-                    val entities = finalChannels.mapIndexed { index, ch ->
+                if (merged.isNotEmpty()) {
+                    val entities = merged.mapIndexed { index, ch ->
                         TvChannelEntity(
                             id = ch.id,
                             countryCode = ch.countryCode,
@@ -93,11 +85,9 @@ class LiveTvRepository(
                         )
                     }
                     dao.replaceTvChannelsForCountry(code, entities)
-                    Result.success(finalChannels)
-                } else if (cached.isNotEmpty()) {
-                    Result.success(cached.map { it.toDomain() })
+                    Result.success(merged)
                 } else {
-                    Result.failure(OfflineException())
+                    Result.success(cached.map { it.toDomain() })
                 }
             } catch (_: Exception) {
                 if (cached.isNotEmpty()) {
@@ -108,28 +98,15 @@ class LiveTvRepository(
             }
         }
 
-    private fun mergeDeduplicated(primary: List<TvChannel>, extras: List<TvChannel>): List<TvChannel> {
+    private fun mergeDeduplicated(primary: List<TvChannel>, secondary: List<TvChannel>): List<TvChannel> {
         val out = ArrayList<TvChannel>()
         val seenUrls = HashSet<String>()
         val seenNames = HashSet<String>()
-        for (ch in primary + extras) {
+        for (ch in primary + secondary) {
             if (seenUrls.add(ch.streamUrl) && seenNames.add(ch.nameArabic)) {
                 out.add(ch)
             }
         }
         return out
-    }
-
-    suspend fun prefetchCountries(priorityCountryCode: String) = coroutineScope {
-        val priority = SupportedCountries.fromCode(priorityCountryCode).code
-        runCatching { refreshCountry(priority, force = false) }
-        val remaining = SupportedCountries.all.map { it.code }.filter { it != priority }
-        remaining.map { code ->
-            async(Dispatchers.IO) {
-                prefetchSemaphore.withPermit {
-                    runCatching { refreshCountry(code, force = false) }
-                }
-            }
-        }.awaitAll()
     }
 }
