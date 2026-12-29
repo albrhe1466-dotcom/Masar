@@ -7,7 +7,10 @@ data class TvChannel(
     val streamUrl: String,
     val logoUrl: String,
     val categoryArabic: String,
-    val qualityTag: String = ""
+    val qualityTag: String = "",
+    val fallbackUrls: List<String> = emptyList(),
+    val userAgent: String = "",
+    val referrer: String = ""
 )
 
 data class RadioStation(

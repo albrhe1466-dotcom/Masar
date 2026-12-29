@@ -16,6 +16,9 @@ data class TvChannelEntity(
     val logoUrl: String,
     val categoryArabic: String,
     val qualityTag: String,
+    val fallbackUrlsSerialized: String = "",
+    val userAgent: String = "",
+    val referrer: String = "",
     val sortOrder: Int,
     val updatedAtMillis: Long
 ) {
@@ -26,7 +29,13 @@ data class TvChannelEntity(
         streamUrl = streamUrl,
         logoUrl = logoUrl,
         categoryArabic = categoryArabic,
-        qualityTag = qualityTag
+        qualityTag = qualityTag,
+        fallbackUrls = fallbackUrlsSerialized
+            .split("\n")
+            .map { it.trim() }
+            .filter { it.startsWith("http") },
+        userAgent = userAgent,
+        referrer = referrer
     )
 }
 

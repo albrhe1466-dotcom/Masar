@@ -149,7 +149,7 @@ fun MasarApp(container: MasarContainer) {
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            if (!showSplash) {
+            if (!showSplash && activeTvSession == null) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -262,25 +262,19 @@ fun MasarApp(container: MasarContainer) {
                 }
             }
 
-            // Smooth full-screen Live TV Player overlay
-            AnimatedVisibility(
-                visible = activeTvSession != null,
-                enter = slideInVertically { it / 6 } + fadeIn(),
-                exit = slideOutVertically { it / 6 } + fadeOut()
-            ) {
-                val session = activeTvSession
-                if (session != null) {
-                    LiveTvPlayerScreen(
-                        initialChannel = session.first,
-                        playlist = session.second,
-                        okHttpClient = container.streamOkHttpClient,
-                        videoQuality = settings.videoQuality,
-                        bufferProfile = settings.bufferProfile,
-                        keepScreenOn = settings.keepScreenOn,
-                        onChannelChanged = tvViewModel::markChannelPlayed,
-                        onBack = { activeTvSession = null }
-                    )
-                }
+            // Exclusive full-screen Live TV Player (prevents SurfaceView/overlay bleed)
+            val session = activeTvSession
+            if (session != null) {
+                LiveTvPlayerScreen(
+                    initialChannel = session.first,
+                    playlist = session.second,
+                    okHttpClient = container.streamOkHttpClient,
+                    videoQuality = settings.videoQuality,
+                    bufferProfile = settings.bufferProfile,
+                    keepScreenOn = settings.keepScreenOn,
+                    onChannelChanged = tvViewModel::markChannelPlayed,
+                    onBack = { activeTvSession = null }
+                )
             }
 
             // Expandable full audio player sheet for Podcasts & Radio

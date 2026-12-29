@@ -60,6 +60,9 @@ class LiveTvRepository(
                             logoUrl = ch.logoUrl,
                             categoryArabic = ch.categoryArabic,
                             qualityTag = ch.qualityTag,
+                            fallbackUrlsSerialized = ch.fallbackUrls.joinToString("\n"),
+                            userAgent = ch.userAgent,
+                            referrer = ch.referrer,
                             sortOrder = index,
                             updatedAtMillis = now
                         )

@@ -20,6 +20,8 @@ class M3uParserTest {
             https://stream.example.com/sports1.m3u8
             #EXTINF:-1 tvg-id="Bad.sa" tvg-logo="" group-title="General",BTL TV (Netherlands) (1080p)
             https://stream.example.com/btl.m3u8
+            #EXTINF:-1 tvg-id="Dead.sa" tvg-logo="" group-title="General",Al Ekhbariya (1080p)
+            https://m3u8-byte.alwaysdata.net/live/4.m3u8
         """.trimIndent()
 
         val channels = M3uParser.parse(sample, "sa")
@@ -27,8 +29,32 @@ class M3uParserTest {
         assertEquals("السعودية", channels[0].nameArabic)
         assertEquals("https://example.com/sa.png", channels[0].logoUrl)
         assertEquals("عامة", channels[0].categoryArabic)
+        assertEquals("TestAgent", channels[0].userAgent)
         assertEquals("الرياضية السعودية ١", channels[1].nameArabic)
         assertEquals("رياضة", channels[1].categoryArabic)
         assertTrue(channels.none { it.nameArabic.contains("BTL", ignoreCase = true) })
+        assertTrue(channels.none { it.streamUrl.contains("m3u8-byte.alwaysdata.net") })
+    }
+
+    @Test
+    fun prioritizesHttpsCdnAndGroupsFallbackUrlsWithHeaders() {
+        val sample = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="2M.ma@SD" tvg-logo="https://i.imgur.com/PJYTfHi.png" group-title="General",2M (576p)
+            http://185.9.2.18/chid_218/index.m3u8
+            #EXTINF:-1 tvg-id="2MMonde.ma@SD" tvg-logo="https://i.imgur.com/MvpntzA.png" http-referrer="http://www.radio2m.ma/" group-title="General",2M Monde (360p)
+            #EXTVLCOPT:http-referrer=http://www.radio2m.ma/
+            #EXTVLCOPT:http-user-agent=CustomUA/1.0
+            https://cdn-globecast.akamaized.net/live/eds/2m_monde/hls_video_ts/2m_monde.m3u8
+            #EXTINF:-1 tvg-id="2MMonde.ma@HD" tvg-logo="https://i.imgur.com/MvpntzA.png" group-title="General",2M Monde HD (540p)
+            https://r.eu.cdn-redge.media/livehls/oeu/mt/live/2m_monde/live.livx/playlist.m3u8
+        """.trimIndent()
+
+        val channels = M3uParser.parse(sample, "ma")
+        assertEquals(1, channels.size)
+        val main = channels.first()
+        assertTrue("Expected HTTPS CDN primary, got ${main.streamUrl}", main.streamUrl.startsWith("https://"))
+        assertEquals(2, main.fallbackUrls.size)
+        assertTrue(main.fallbackUrls.contains("http://185.9.2.18/chid_218/index.m3u8"))
     }
 }
